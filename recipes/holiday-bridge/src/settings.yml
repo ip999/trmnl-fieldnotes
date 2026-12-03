@@ -1,0 +1,23 @@
+name: Next Bank Holiday
+strategy: static
+static_data: '{}'
+refresh_interval: 720
+no_screen_padding: 'yes'
+dark_mode: 'no'
+custom_fields:
+- keyname: author_bio
+  name: About this recipe
+  field_type: author_bio
+  description: 'Count the UK calendar days to the next bank holiday in your division,
+    including substitute days. See the following dates with their weekdays for leave
+    planning. Source: GOV.UK.'
+  learn_more_url: https://www.gov.uk/bank-holidays
+  github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/holiday-bridge
+- keyname: region
+  name: UK division
+  field_type: select
+  default: england-and-wales
+  options:
+  - England and Wales: england-and-wales
+  - Scotland: scotland
+  - Northern Ireland: northern-ireland

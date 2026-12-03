@@ -1,0 +1,15 @@
+name: Solar X-ray Watch
+strategy: static
+static_data: '{}'
+refresh_interval: 30
+no_screen_padding: 'yes'
+dark_mode: 'no'
+custom_fields:
+- keyname: author_bio
+  name: About this recipe
+  field_type: author_bio
+  description: 'Compare the latest soft X-ray flux level with its six-hour peak. The
+    letter and number express measured flux on the GOES flare scale, including background
+    levels. Source: NOAA SWPC.'
+  learn_more_url: https://www.swpc.noaa.gov/products/goes-x-ray-flux
+  github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/solar-flux

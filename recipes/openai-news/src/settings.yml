@@ -1,0 +1,14 @@
+name: OpenAI News Desk
+strategy: static
+static_data: '{}'
+refresh_interval: 360
+no_screen_padding: 'yes'
+dark_mode: 'no'
+custom_fields:
+- keyname: author_bio
+  name: About this recipe
+  field_type: author_bio
+  description: 'Follow dated headlines directly from the OpenAI newsroom. Read the
+    newest headline and scan the next stories in publication order. Source: OpenAI.'
+  learn_more_url: https://openai.com/news/
+  github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/openai-news

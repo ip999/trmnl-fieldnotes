@@ -1,0 +1,21 @@
+name: One Safer Setting
+strategy: static
+static_data: '{}'
+refresh_interval: 360
+no_screen_padding: 'yes'
+dark_mode: 'no'
+custom_fields:
+- keyname: author_bio
+  name: About this recipe
+  field_type: author_bio
+  description: 'Try one small digital safety task each day. Sixteen action cards cover
+    accounts, devices, sharing and recovery, with a concrete way to check each change.
+    Source: CISA · Secure Our World.'
+  learn_more_url: https://www.cisa.gov/secure-our-world
+  github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/safer-setting
+- keyname: offset
+  name: Start at card offset
+  field_type: number
+  default: '0'
+  min: 0
+  max: 15

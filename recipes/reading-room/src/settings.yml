@@ -1,0 +1,24 @@
+name: The Reading Room
+strategy: static
+static_data: '{}'
+refresh_interval: 360
+no_screen_padding: 'yes'
+dark_mode: 'no'
+custom_fields:
+- keyname: author_bio
+  name: About this recipe
+  field_type: author_bio
+  description: 'Discover which articles drew readers to your Wikipedia edition on
+    its latest available complete UTC day. The ranking filters the main page and titles
+    containing a colon. Source: Wikimedia.'
+  learn_more_url: https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/reference/page-views.html
+  github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/reading-room
+- keyname: edition
+  name: Wikipedia edition
+  field_type: select
+  default: en
+  options:
+  - English: en
+  - Deutsch: de
+  - Français: fr
+  - Español: es

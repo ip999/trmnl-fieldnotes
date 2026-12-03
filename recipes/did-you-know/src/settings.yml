@@ -1,0 +1,21 @@
+name: Did You Know?
+strategy: static
+static_data: '{}'
+refresh_interval: 360
+no_screen_padding: 'yes'
+dark_mode: 'no'
+custom_fields:
+- keyname: author_bio
+  name: About this recipe
+  field_type: author_bio
+  description: 'Read a sourced curiosity each day about planets, oceans and time.
+    Each of the sixteen cards explains the observation in a single glance and names
+    its reference. Source: Fieldnotes.'
+  learn_more_url: https://science.nasa.gov/solar-system/
+  github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/did-you-know
+- keyname: offset
+  name: Start at card offset
+  field_type: number
+  default: '0'
+  min: 0
+  max: 15

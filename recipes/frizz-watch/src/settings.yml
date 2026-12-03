@@ -1,0 +1,29 @@
+name: Frizz Watch
+strategy: static
+static_data: '{}'
+refresh_interval: 60
+no_screen_padding: 'yes'
+dark_mode: 'no'
+custom_fields:
+- keyname: author_bio
+  name: About this recipe
+  field_type: author_bio
+  description: 'See the peak dew point in the next eight hours and when it arrives.
+    The low, moderate and high bands start at 13°C and 18°C for the latter two. Source:
+    MET Norway.'
+  learn_more_url: https://api.met.no/weatherapi/locationforecast/2.0/documentation
+  github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/frizz-watch
+- keyname: latitude
+  name: Latitude
+  field_type: number
+  default: '51.5'
+  min: -90
+  max: 90
+  step: 0.001
+- keyname: longitude
+  name: Longitude
+  field_type: number
+  default: '-0.12'
+  min: -180
+  max: 180
+  step: 0.001

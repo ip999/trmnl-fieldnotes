@@ -1,0 +1,30 @@
+name: Travel Wallet
+strategy: static
+static_data: '{}'
+refresh_interval: 720
+no_screen_padding: 'yes'
+dark_mode: 'no'
+custom_fields:
+- keyname: author_bio
+  name: About this recipe
+  field_type: author_bio
+  description: 'Translate a trip budget into three currencies using the latest published
+    reference rates. The effective date stays on screen through weekends and holidays.
+    Source: Frankfurter.'
+  learn_more_url: https://frankfurter.dev/
+  github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/travel-wallet
+- keyname: currency
+  name: Home currency
+  field_type: select
+  default: gbp
+  options:
+  - GBP
+  - USD
+  - EUR
+  - CAD
+- keyname: budget
+  name: Trip budget
+  field_type: number
+  default: '100'
+  min: 1
+  max: 1000000

@@ -1,0 +1,147 @@
+[
+  {
+    "slug": "weather-verdict",
+    "title": "Should I Head Out?",
+    "query": "umbrella"
+  },
+  {
+    "slug": "frizz-watch",
+    "title": "Frizz Watch",
+    "query": "frizz"
+  },
+  {
+    "slug": "dark-sky-window",
+    "title": "Dark Sky Window",
+    "query": "stargazing"
+  },
+  {
+    "slug": "aurora-watch",
+    "title": "Aurora Field Notes",
+    "query": "aurora"
+  },
+  {
+    "slug": "garden-chill",
+    "title": "Garden Chill Watch",
+    "query": "frost"
+  },
+  {
+    "slug": "lunar-light",
+    "title": "Lunar Light Budget",
+    "query": "moon phase"
+  },
+  {
+    "slug": "daylight-ledger",
+    "title": "Daylight Ledger",
+    "query": "daylight"
+  },
+  {
+    "slug": "close-approaches",
+    "title": "Close Approach Ledger",
+    "query": "asteroid"
+  },
+  {
+    "slug": "grid-window",
+    "title": "The Cleaner Hour",
+    "query": "carbon intensity"
+  },
+  {
+    "slug": "grid-mix",
+    "title": "Power on the Grid",
+    "query": "generation mix"
+  },
+  {
+    "slug": "river-trace",
+    "title": "River Trace",
+    "query": "river level"
+  },
+  {
+    "slug": "seismic-day",
+    "title": "Seismic Day",
+    "query": "earthquake"
+  },
+  {
+    "slug": "reading-room",
+    "title": "The Reading Room",
+    "query": "wikipedia"
+  },
+  {
+    "slug": "travel-wallet",
+    "title": "Travel Wallet",
+    "query": "exchange rate"
+  },
+  {
+    "slug": "holiday-bridge",
+    "title": "Next Bank Holiday",
+    "query": "bank holiday"
+  },
+  {
+    "slug": "air-and-pollen",
+    "title": "Air and Pollen Ledger",
+    "query": "pollen"
+  },
+  {
+    "slug": "tide-turn",
+    "title": "Next Tide Turn",
+    "query": "tide"
+  },
+  {
+    "slug": "archive-day",
+    "title": "Three Eras Today",
+    "query": "on this day"
+  },
+  {
+    "slug": "rain-ledger",
+    "title": "Rain Gauge Ledger",
+    "query": "rain gauge"
+  },
+  {
+    "slug": "bird-notebook",
+    "title": "Notable Bird Notebook",
+    "query": "ebird"
+  },
+  {
+    "slug": "solar-flux",
+    "title": "Solar X-ray Watch",
+    "query": "solar flare"
+  },
+  {
+    "slug": "learn-ai",
+    "title": "Learn AI",
+    "query": "artificial intelligence"
+  },
+  {
+    "slug": "learn-cyber",
+    "title": "Learn Cyber Security",
+    "query": "security flashcards"
+  },
+  {
+    "slug": "did-you-know",
+    "title": "Did You Know?",
+    "query": "did you know"
+  },
+  {
+    "slug": "openai-news",
+    "title": "OpenAI News Desk",
+    "query": "openai news"
+  },
+  {
+    "slug": "anthropic-news",
+    "title": "Anthropic News Desk",
+    "query": "anthropic"
+  },
+  {
+    "slug": "aisi-news",
+    "title": "UK AISI Research Desk",
+    "query": "AI safety institute"
+  },
+  {
+    "slug": "metr-news",
+    "title": "METR Research Desk",
+    "query": "METR research"
+  },
+  {
+    "slug": "safer-setting",
+    "title": "One Safer Setting",
+    "query": "security tips"
+  }
+]

@@ -1,0 +1,15 @@
+name: Seismic Day
+strategy: static
+static_data: '{}'
+refresh_interval: 60
+no_screen_padding: 'yes'
+dark_mode: 'no'
+custom_fields:
+- keyname: author_bio
+  name: About this recipe
+  field_type: author_bio
+  description: 'Locate the strongest magnitude 4.5 or larger earthquake in the past
+    day, then compare the event count and number reaching magnitude five. Source:
+    USGS.'
+  learn_more_url: https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php
+  github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/seismic-day

@@ -1,0 +1,35 @@
+name: Air and Pollen Ledger
+strategy: static
+static_data: '{}'
+refresh_interval: 60
+no_screen_padding: 'yes'
+dark_mode: 'no'
+custom_fields:
+- keyname: author_bio
+  name: About this recipe
+  field_type: author_bio
+  description: 'Read the European AQI band beside grass, birch and alder concentrations.
+    Pollen coverage varies by region. Missing forecasts are marked separately from
+    zero counts. Source: Open-Meteo · CAMS ENSEMBLE.'
+  learn_more_url: https://open-meteo.com/en/docs/air-quality-api
+  github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/air-and-pollen
+- keyname: latitude
+  name: Latitude
+  field_type: number
+  default: '51.5'
+  min: -90
+  max: 90
+  step: 0.001
+- keyname: longitude
+  name: Longitude
+  field_type: number
+  default: '-0.12'
+  min: -180
+  max: 180
+  step: 0.001
+- keyname: api_key
+  name: Commercial Open-Meteo key
+  field_type: password
+  optional: true
+  description: Free endpoint for non-commercial use. For commercial use enter an entitled
+    <a href="https://open-meteo.com/en/pricing">customer key</a>.

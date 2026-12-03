@@ -1,0 +1,15 @@
+name: Power on the Grid
+strategy: static
+static_data: '{}'
+refresh_interval: 30
+no_screen_padding: 'yes'
+dark_mode: 'no'
+custom_fields:
+- keyname: author_bio
+  name: About this recipe
+  field_type: author_bio
+  description: 'See what is supplying Great Britain now. The renewable share combines
+    wind, solar, hydro and biomass. Three ranked fuel shares give the headline context.
+    Source: NESO.'
+  learn_more_url: https://carbonintensity.org.uk/
+  github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/grid-mix

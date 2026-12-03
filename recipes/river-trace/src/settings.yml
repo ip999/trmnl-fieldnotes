@@ -1,0 +1,19 @@
+name: River Trace
+strategy: static
+static_data: '{}'
+refresh_interval: 30
+no_screen_padding: 'yes'
+dark_mode: 'no'
+custom_fields:
+- keyname: author_bio
+  name: About this recipe
+  field_type: author_bio
+  description: 'Follow one English river-level measure. Compare the latest reading
+    with up to four earlier readings on the same gauge and datum. This display reports
+    observations only. Source: Environment Agency.'
+  learn_more_url: https://environment.data.gov.uk/flood-monitoring/doc/reference
+  github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/river-trace
+- keyname: measure
+  name: EA level measure ID
+  field_type: string
+  default: 3400TH-level-stage-i-15_min-mASD

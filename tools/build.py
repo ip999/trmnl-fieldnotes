@@ -1,0 +1,84 @@
+"""Generate self-contained plugin sources and deterministic flat import archives."""
+from pathlib import Path
+import json, zipfile, yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT/'src'
+LAYOUTS = ['full', 'half_horizontal', 'half_vertical', 'quadrant']
+WEATHER = {'weather-verdict','frizz-watch','garden-chill','dark-sky-window','aurora-watch'}
+def field(key, name, default, kind='string', **extra):
+    return dict(keyname=key, name=name, field_type=kind, default=str(default), **extra)
+
+FEEDS=json.loads((SRC/'feeds.json').read_text())
+def fields(slug):
+    if (SRC/'decks'/f'{slug}.tsv').exists():
+        options=[field('offset','Start at card offset',0,'number',min=0,max=len((SRC/'decks'/f'{slug}.tsv').read_text().splitlines())-1)]
+        if slug.startswith('learn-'):
+            options.extend([field('mode','Answer display','fact','select',options=[{'Fact card':'fact'},{'Scheduled reveal':'scheduled'}]),field('reveal','Reveal hour (local, 0–23)',16,'number',min=0,max=23)])
+        return options
+    loc = [field('latitude','Latitude',51.5,'number',min=-90,max=90,step=0.001),field('longitude','Longitude',-0.12,'number',min=-180,max=180,step=0.001)]
+    result = loc if slug in WEATHER | {'air-and-pollen','daylight-ledger'} else []
+    extra = {
+        'weather-verdict':[field('focus','Lead question','umbrella','select',options=['Umbrella','Laundry','Layers','Jog'])],
+        'garden-chill':[field('threshold','Cover plants at or below (°C)',3,'number',min=-20,max=30)],
+        'travel-wallet':[field('currency','Home currency','gbp','select',options=['GBP','USD','EUR','CAD']),field('budget','Trip budget',100,'number',min=1,max=1000000)],
+        'holiday-bridge':[field('region','UK division','england-and-wales','select',options=[{'England and Wales':'england-and-wales'},{'Scotland':'scotland'},{'Northern Ireland':'northern-ireland'}])],
+        'reading-room':[field('edition','Wikipedia edition','en','select',options=[{'English':'en'},{'Deutsch':'de'},{'Français':'fr'},{'Español':'es'}])],
+        'river-trace':[field('measure','EA level measure ID','3400TH-level-stage-i-15_min-mASD')],
+        'rain-ledger':[field('measure','EA quarter-hour rainfall measure ID','E7050-rainfall-tipping_bucket_raingauge-t-15_min-mm')],
+        'air-and-pollen':[dict(keyname='api_key',name='Commercial Open-Meteo key',field_type='password',optional=True,description='Free endpoint for non-commercial use. For commercial use enter an entitled <a href="https://open-meteo.com/en/pricing">customer key</a>.')],
+        'tide-turn':[field('station','NOAA tide station ID','8518750',description='Choose a seven-digit station with high/low predictions from <a href="https://tidesandcurrents.noaa.gov/">NOAA</a>.')],
+        'bird-notebook':[field('region','eBird region code','GB-ENG'),dict(keyname='api_key',name='Personal eBird key',field_type='password',description='Request a key from <a href="https://ebird.org/api/keygen">eBird</a>.')],
+    }
+    return result + extra.get(slug,[])
+
+def build():
+    index=[]
+    for line in (SRC/'catalogue.tsv').read_text().splitlines():
+        slug,title,credit,url,interval,blurb,query=line.split('\t')
+        folder=ROOT/'recipes'/slug
+        out=folder/'src'
+        out.mkdir(parents=True,exist_ok=True)
+        config=dict(name=title,strategy='static',static_data='{}',refresh_interval=int(interval),no_screen_padding='yes',dark_mode='no',custom_fields=[dict(keyname='author_bio',name='About this recipe',field_type='author_bio',description=blurb+' Source: '+credit+'.',learn_more_url=url,github_url='https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/'+slug)]+fields(slug))
+        (out/'settings.yml').write_text(yaml.safe_dump(config,allow_unicode=True,sort_keys=False))
+        deck=SRC/'decks'/f'{slug}.tsv'
+        extra=''
+        if deck.exists():
+            cards=[line.split('\t') for line in deck.read_text().splitlines()]
+            extra='const DECK = '+json.dumps(cards,ensure_ascii=False,indent=2)+';\nconst LEARNING = '+json.dumps(slug.startswith('learn-'))+';\nconst ACTION = '+json.dumps(slug=='safer-setting')+';\n'
+            logic=SRC/'cards.js'
+        elif slug in FEEDS:
+            extra='const FEED = '+json.dumps(FEEDS[slug])+';\n'
+            logic=SRC/'news.js'
+        else:
+            logic=SRC/'observers'/f'{slug}.js'
+        code=[SRC/'common.js']+([SRC/'weather.js'] if slug in WEATHER else [])+[logic]
+        (out/'transform.js').write_text(extra+'\n'.join(p.read_text() for p in code))
+        icon_name=json.loads((SRC/'icons/index.json').read_text())[slug]
+        glyph=(SRC/'icons'/f'{icon_name}.svg').read_text()
+        (folder/'icon.svg').write_text(glyph)
+        for layout in LAYOUTS:
+            template=(SRC/'screen.liquid').read_text()
+            if deck.exists():
+                template=template.replace('<header class="fn-head">__TITLE__</header>', '<header class="fn-head">__TITLE__ · {{ topic | escape }}</header>').replace('__CREDIT__</span>', '{{ source | default: "__CREDIT__" | escape }}</span>')
+            if slug in FEEDS or deck.exists():
+                template=template.replace('<div class="fn-page">','<div class="fn-page fn-editorial">')
+            for key,val in dict(SLUG=slug,VIEW=layout,TITLE=title,CREDIT=credit).items():
+                template=template.replace('__'+key+'__',val)
+            template=template.replace('<header class="fn-head">','<header class="fn-head">'+glyph)
+            template+='\n{% comment %}'+(SRC/'icons/LICENSE').read_text()+'{% endcomment %}\n'
+            (out/f'{layout}.liquid').write_text(template)
+        with zipfile.ZipFile(ROOT/'dist'/f'{slug}.zip','w') as archive:
+            for p in sorted(out.iterdir()):
+                entry=zipfile.ZipInfo(p.name)
+                archive.writestr(entry,p.read_bytes(),compress_type=zipfile.ZIP_DEFLATED)
+        settingdoc='\n'.join('- '+f['name']+' — '+('default `'+f['default']+'`' if 'default' in f else ('optional' if f.get('optional') else 'required')) for f in fields(slug)) or 'Runs immediately with the built-in settings.'
+        (folder/'README.md').write_text(f'# {title}\n\n{blurb}\n\n![Full screen](screen.png)\n\n## Install\n\nImport [the ZIP](../../dist/{slug}.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.\n\n{settingdoc}\n\n## Listing and data\n\nUse the opening paragraph as the listing description. Refresh every {interval} minutes. Source and attribution: [{credit}]({url}). The recipe runs inside TRMNL Serverless. Time labels use the device owner’s IANA time zone when supplied, otherwise UTC. Source-specific time scales are labelled on screen.\n')
+        if deck.exists():
+            with (folder/'README.md').open('a') as doc:
+                doc.write('\n## Deck\n\nThe first successful refresh anchors day one in saved state. Cards advance at local midnight. The offset changes the starting card.\n\n')
+                for card in cards:
+                    doc.write('- **'+card[1]+'** '+card[2]+(' ['+card[3]+']('+card[4]+')' if len(card)>3 else '')+'\n')
+        index.append(dict(slug=slug,title=title,query=query))
+    (ROOT/'tools/index.json').write_text(json.dumps(index,indent=2)+'\n')
+if __name__=='__main__': build()

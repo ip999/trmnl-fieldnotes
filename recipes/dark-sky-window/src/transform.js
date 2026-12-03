@@ -1,0 +1,75 @@
+// Each generated transform includes this runtime and exactly one recipe.
+async function readJSON(url) {
+  const response = await fetch(url, {headers: {'User-Agent': 'TRMNL-Fieldnotes/1.0 (https://github.com/ip999)'}, signal: AbortSignal.timeout(10000)});
+  if (!response.ok) throw Error('Source unavailable');
+  return response.json();
+}
+function number(value) {
+  if (value === null || value === undefined || value === '' || !Number.isFinite(Number(value))) throw Error('Incomplete reading');
+  return Number(value);
+}
+const day = 86400000;
+function iso(date) { return new Date(date).toISOString().slice(0,10); }
+function board(value, caption, rows, stamp) {
+  return {value: String(value), caption, rows: rows.map(([label, detail]) => ({label, detail: String(detail)})), stamp};
+}
+async function run(input) {
+  const settings = input?.trmnl?.plugin_settings?.custom_fields_values || {};
+  try {
+    const now = new Date();
+    const zone = input?.trmnl?.user?.time_zone_iana || 'UTC';
+    const time = (d) => new Intl.DateTimeFormat('en-GB', {timeZone:zone, hour:'2-digit', minute:'2-digit',hourCycle:'h23'}).format(new Date(d));
+    const date = (d) => new Intl.DateTimeFormat('en-GB', {timeZone:zone,day:'numeric',month:'short'}).format(new Date(d));
+    const lat = number(settings.latitude ?? 51.5), lon = number(settings.longitude ?? -0.12);
+    if (Math.abs(lat)>90 || Math.abs(lon)>180) throw Error('Invalid location');
+    const nextState={};
+    const result=await observe({nextState, settings, now, time, date, zone, lat, lon, state:input?.trmnl?.state || {}});
+    if(Object.keys(nextState).length)result.trmnl_state=nextState;
+    return result;
+  } catch {
+    return board('No reading', 'Check the recipe settings or try the next refresh.', [], 'Source unavailable');
+  }
+}
+
+async function forecast(c) {
+  const {lat,lon,now,state}=c;
+  const location=lat.toFixed(3)+','+lon.toFixed(3);
+  let cache=state.forecast;
+  if(cache?.location!==location || !Array.isArray(cache.hours))cache=null;
+  if(!cache || +now>=cache.expires){
+    const url='https://api.met.no/weatherapi/locationforecast/2.0/compact?lat='+lat.toFixed(3)+'&lon='+lon.toFixed(3);
+    const headers={'User-Agent':'TRMNL-Fieldnotes/1.0 (https://github.com/ip999)'};
+    if(cache?.modified)headers['If-Modified-Since']=cache.modified;
+    const response=await fetch(url,{headers,signal:AbortSignal.timeout(10000)});
+    if(!response.ok && !(cache && response.status===304))throw Error('Forecast unavailable');
+    const expires=Date.parse(response.headers?.get('expires')) || +now+3600000;
+    if(response.status===304)cache={...cache,expires};
+    else {
+      const data=await response.json();
+      const hours=data.properties.timeseries.filter(p=>p.data.next_1_hours && Date.parse(p.time)>+now-3600000).slice(0,48).map(p=>{
+        const d=p.data.instant.details;
+        return [p.time,number(d.air_temperature),number(d.relative_humidity),number(d.wind_speed),number(d.cloud_area_fraction),number(p.data.next_1_hours.details.precipitation_amount)];
+      });
+      cache={location,expires,modified:response.headers?.get('last-modified')||'',hours};
+    }
+  }
+  c.nextState.forecast=cache;
+  return cache.hours.filter(h=>Date.parse(h[0])>+now-3600000).map(([at,temp,humidity,wind,cloud,rain])=>({at,temp,humidity,wind,cloud,rain}));
+}
+// Approximate solar altitude, including longitude and the equation of time.
+function altitude(at,lat,lon) {
+  const d=new Date(at), rad=Math.PI/180, n=(d-Date.UTC(d.getUTCFullYear(),0,1))/day+1;
+  const b=2*Math.PI*(n-81)/364, eq=9.87*Math.sin(2*b)-7.53*Math.cos(b)-1.5*Math.sin(b);
+  const h=(d.getUTCHours()+d.getUTCMinutes()/60+lon/15+eq/60-12)*15*rad;
+  const dec=23.44*rad*Math.sin(2*Math.PI*(284+n)/365);
+  return Math.asin(Math.sin(lat*rad)*Math.sin(dec)+Math.cos(lat*rad)*Math.cos(dec)*Math.cos(h))/rad;
+}
+
+async function observe(c) {
+  const hours=(await forecast(c)).slice(0,24);
+  if(hours.length<2) throw Error();
+  const dark=hours.filter(h=>altitude(h.at,c.lat,c.lon)<-12);
+  const best=dark.sort((a,b)=>a.cloud-b.cloud)[0];
+  return best?board(c.time(best.at),'Least cloud during nautical darkness',dark.slice(0,3).map(h=>[c.date(h.at)+' · '+c.time(h.at),h.cloud.toFixed(0)+'% cloud']),'Next 24 hours'):
+    board('Bright skies','No forecast hour with the Sun below −12°.',[],'Next 24 hours');
+}

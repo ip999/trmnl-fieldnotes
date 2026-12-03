@@ -1,0 +1,23 @@
+name: Notable Bird Notebook
+strategy: static
+static_data: '{}'
+refresh_interval: 120
+no_screen_padding: 'yes'
+dark_mode: 'no'
+custom_fields:
+- keyname: author_bio
+  name: About this recipe
+  field_type: author_bio
+  description: 'Find recently reported notable species in an eBird region. The notebook
+    condenses up to one hundred reports from the last seven days into a dated species
+    list. Source: eBird.'
+  learn_more_url: https://ebird.org/api/keygen
+  github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/bird-notebook
+- keyname: region
+  name: eBird region code
+  field_type: string
+  default: GB-ENG
+- keyname: api_key
+  name: Personal eBird key
+  field_type: password
+  description: Request a key from <a href="https://ebird.org/api/keygen">eBird</a>.

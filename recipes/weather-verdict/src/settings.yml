@@ -1,0 +1,38 @@
+name: Should I Head Out?
+strategy: static
+static_data: '{}'
+refresh_interval: 60
+no_screen_padding: 'yes'
+dark_mode: 'no'
+custom_fields:
+- keyname: author_bio
+  name: About this recipe
+  field_type: author_bio
+  description: 'Choose a lead question for the next six hours. Check the umbrella,
+    laundry, layers and jogging verdicts together before stepping outside. Source:
+    MET Norway.'
+  learn_more_url: https://api.met.no/weatherapi/locationforecast/2.0/documentation
+  github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/weather-verdict
+- keyname: latitude
+  name: Latitude
+  field_type: number
+  default: '51.5'
+  min: -90
+  max: 90
+  step: 0.001
+- keyname: longitude
+  name: Longitude
+  field_type: number
+  default: '-0.12'
+  min: -180
+  max: 180
+  step: 0.001
+- keyname: focus
+  name: Lead question
+  field_type: select
+  default: umbrella
+  options:
+  - Umbrella
+  - Laundry
+  - Layers
+  - Jog

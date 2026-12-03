@@ -1,0 +1,20 @@
+name: Next Tide Turn
+strategy: static
+static_data: '{}'
+refresh_interval: 60
+no_screen_padding: 'yes'
+dark_mode: 'no'
+custom_fields:
+- keyname: author_bio
+  name: About this recipe
+  field_type: author_bio
+  description: 'Read the next predicted high or low at a US station and compare the
+    following three turns. Heights are in metres relative to mean lower low water.
+    Source: NOAA CO-OPS.'
+  learn_more_url: https://api.tidesandcurrents.noaa.gov/api/prod/
+  github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/tide-turn
+- keyname: station
+  name: NOAA tide station ID
+  field_type: string
+  default: '8518750'
+  description: Choose a seven-digit station with high/low predictions from <a href="https://tidesandcurrents.noaa.gov/">NOAA</a>.

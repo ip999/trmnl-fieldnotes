@@ -1,0 +1,6 @@
+{
+  "openai-news":{"kind":"rss","url":"https://openai.com/news/rss.xml"},
+  "metr-news":{"kind":"rss","url":"https://metr.org/feed.xml"},
+  "anthropic-news":{"kind":"anthropic","url":"https://www.anthropic.com/news"},
+  "aisi-news":{"kind":"aisi","url":"https://www.aisi.gov.uk/research"}
+}

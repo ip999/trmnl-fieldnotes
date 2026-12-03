@@ -1,0 +1,75 @@
+// Exercise the distributed scripts in isolation, then render their Liquid with the resulting merge variables.
+const fs = require('node:fs');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const {Liquid} = require('liquidjs');
+const index = require('./index.json');
+const record = process.argv.includes('--record');
+const engine = new Liquid();
+const root = path.resolve(__dirname,'..');
+process.chdir(root);
+const realFetch = global.fetch;
+const output = path.join(root,'.renders');
+fs.mkdirSync(output,{recursive:true});
+
+async function check({slug}) {
+  const dir='recipes/'+slug+'/src', raw=fs.readFileSync(dir+'/transform.js','utf8');
+  const file='fixtures/'+slug+'.json';
+  const fixture=record?{date:new Date().toISOString(),calls:[]}:JSON.parse(fs.readFileSync(file));
+  const input={trmnl:{user:{time_zone_iana:'Europe/London'},plugin_settings:{custom_fields_values:{}}}};
+  const fields=input.trmnl.plugin_settings.custom_fields_values;
+  if(slug==='bird-notebook') fields.api_key='fixture-only';
+  let index=0;
+  async function fetch(url,options){
+    if(record){
+      let payload;
+      if(slug==='bird-notebook'){
+        payload=[{speciesCode:'waxwin',comName:'Bohemian Waxwing',obsDt:'2026-12-03 08:30'},{speciesCode:'hoopoe',comName:'Eurasian Hoopoe',obsDt:'2026-12-02 09:10'}];
+        fixture.synthetic=true;
+      }else{
+        const res=await realFetch(url,options);
+        if(!res.ok){console.error(slug,res.status,url);throw Error(res.status);}
+        payload=slug.endsWith('-news')?await res.text():await res.json();
+      }
+      fixture.calls.push({url,payload});
+      return {ok:true,text:async()=>payload,json:async()=>payload};
+    }
+    const hit=fixture.calls.find(q=>q.url===url);
+    if(!hit)throw Error('URL not in fixture '+url);
+    index++;
+    return {ok:true,text:async()=>hit.payload,json:async()=>structuredClone(hit.payload)};
+  }
+  class Clock extends Date {constructor(...args){super(...(args.length?args:[fixture.date]));} static now(){return Date.parse(fixture.date);}}
+  function execute(network,args=input){return vm.runInNewContext(raw+'\nrun(input)',{fetch:network,input:args,Date:Clock,Intl,AbortSignal});}
+  const data=await execute(fetch);
+  assert.notEqual(data.value,'No reading',slug+' failed to obtain a reading');
+  assert.ok(data.caption && data.stamp && Array.isArray(data.rows));
+  if(record){
+    fixture.expected={...data};
+    if(fixture.expected.trmnl_state?.forecast)delete fixture.expected.trmnl_state;
+    fs.writeFileSync(file,JSON.stringify(fixture)+'\n');
+  }else{
+    const visible={...data};
+    if(visible.trmnl_state?.forecast){
+      assert.ok(JSON.stringify(visible.trmnl_state).length<8192);
+      const cached=await execute(async(url,options)=>{
+        if(url.includes('api.met.no'))throw Error('Repeated cached forecast');
+        return fetch(url,options);
+      },{trmnl:{...input.trmnl,state:visible.trmnl_state}});
+      assert.equal(cached.value,data.value);
+      delete visible.trmnl_state;
+    }
+    assert.deepEqual(JSON.parse(JSON.stringify(visible)),fixture.expected);
+    assert.ok(index>=fixture.calls.length);
+  }
+  if(fixture.calls.length) assert.equal((await execute(async()=>{throw Error('offline');})).value,'No reading');
+  if(slug==='bird-notebook')assert.equal((await execute(fetch,{trmnl:{}})).value,'Add eBird key');
+  for(const layout of ['full','half_horizontal','half_vertical','quadrant']){
+    const html=await engine.parseAndRender(fs.readFileSync(dir+'/'+layout+'.liquid','utf8'),data);
+    fs.writeFileSync(path.join(output,slug+'-'+layout+'.html'),html);
+    assert.ok(!html.includes('{{')&&!html.includes('{%'));
+  }
+  console.log(slug,data.value,data.caption.slice(0,72));
+}
+(async()=>{let failed=0;for(const row of index.filter(r=>!process.env.ONLY || process.env.ONLY.split(',').includes(r.slug))){try{await check(row);}catch(e){failed++;console.error(row.slug,e.message);}}process.exitCode=failed?1:0;})();

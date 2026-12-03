@@ -1,0 +1,19 @@
+name: Rain Gauge Ledger
+strategy: static
+static_data: '{}'
+refresh_interval: 60
+no_screen_padding: 'yes'
+dark_mode: 'no'
+custom_fields:
+- keyname: author_bio
+  name: About this recipe
+  field_type: author_bio
+  description: 'Total the last day of reported quarter-hour rain measurements at one
+    English gauge. Coverage and wet-interval counts distinguish a dry day from gaps
+    in recording. Source: Environment Agency.'
+  learn_more_url: https://environment.data.gov.uk/flood-monitoring/doc/rainfall
+  github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/rain-ledger
+- keyname: measure
+  name: EA quarter-hour rainfall measure ID
+  field_type: string
+  default: E7050-rainfall-tipping_bucket_raingauge-t-15_min-mm
