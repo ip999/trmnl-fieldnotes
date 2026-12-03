@@ -6,6 +6,7 @@ const path = require('node:path');
 const {Liquid} = require('liquidjs');
 const index = require('./index.json');
 const record = process.argv.includes('--record');
+const live = process.argv.includes('--live');
 const engine = new Liquid();
 const root = path.resolve(__dirname,'..');
 process.chdir(root);
@@ -16,20 +17,20 @@ fs.mkdirSync(output,{recursive:true});
 async function check({slug}) {
   const dir='recipes/'+slug+'/src', raw=fs.readFileSync(dir+'/transform.js','utf8');
   const file='fixtures/'+slug+'.json';
-  const fixture=record?{date:new Date().toISOString(),calls:[]}:JSON.parse(fs.readFileSync(file));
+  const fixture=(record||live)?{date:new Date().toISOString(),calls:[]}:JSON.parse(fs.readFileSync(file));
   const input={trmnl:{user:{time_zone_iana:'Europe/London'},plugin_settings:{custom_fields_values:{}}}};
   const fields=input.trmnl.plugin_settings.custom_fields_values;
   if(slug==='bird-notebook') fields.api_key='fixture-only';
   let index=0;
   async function fetch(url,options){
-    if(record){
+    if(record||live){
       let payload;
       if(slug==='bird-notebook'){
         payload=[{speciesCode:'waxwin',comName:'Bohemian Waxwing',obsDt:'2026-12-03 08:30'},{speciesCode:'hoopoe',comName:'Eurasian Hoopoe',obsDt:'2026-12-02 09:10'}];
         fixture.synthetic=true;
       }else{
         const res=await realFetch(url,options);
-        if(!res.ok){console.error(slug,res.status,url);throw Error(res.status);}
+        if(!res.ok){console.error(slug,res.status,new URL(url).hostname);throw Error(res.status);}
         payload=slug.endsWith('-news')?await res.text():await res.json();
       }
       fixture.calls.push({url,payload});
@@ -45,6 +46,10 @@ async function check({slug}) {
   const data=await execute(fetch);
   assert.notEqual(data.value,'No reading',slug+' failed to obtain a reading');
   assert.ok(data.caption && data.stamp && Array.isArray(data.rows));
+  if(live){
+    console.log(slug, data.value);
+    return;
+  }
   if(record){
     fixture.expected={...data};
     if(fixture.expected.trmnl_state?.forecast)delete fixture.expected.trmnl_state;
@@ -65,6 +70,12 @@ async function check({slug}) {
   }
   if(fixture.calls.length) assert.equal((await execute(async()=>{throw Error('offline');})).value,'No reading');
   if(slug==='bird-notebook')assert.equal((await execute(fetch,{trmnl:{}})).value,'Add eBird key');
+  if(slug==='anthropic-news'){
+    const longest=fixture.calls[0].payload.match(/Anthropic announces closing of initial public offering[^<]+/i)?.[0];
+    assert.ok(longest && longest.length>150, 'Expected long headline in newsroom fixture');
+    const stress=await engine.parseAndRender(fs.readFileSync(dir+'/full.liquid','utf8'),{...data,value:longest});
+    fs.writeFileSync(path.join(output,'long-headline.html'),stress);
+  }
   for(const layout of ['full','half_horizontal','half_vertical','quadrant']){
     const html=await engine.parseAndRender(fs.readFileSync(dir+'/'+layout+'.liquid','utf8'),data);
     fs.writeFileSync(path.join(output,slug+'-'+layout+'.html'),html);
@@ -72,4 +83,4 @@ async function check({slug}) {
   }
   console.log(slug,data.value,data.caption.slice(0,72));
 }
-(async()=>{let failed=0;for(const row of index.filter(r=>!process.env.ONLY || process.env.ONLY.split(',').includes(r.slug))){try{await check(row);}catch(e){failed++;console.error(row.slug,e.message);}}process.exitCode=failed?1:0;})();
+(async()=>{let failed=0;for(const row of index.filter(r=>(!live || r.slug!=='bird-notebook') && (!process.env.ONLY || process.env.ONLY.split(',').includes(r.slug)))){try{await check(row);}catch(e){failed++;console.error(row.slug,e.message);}}process.exitCode=failed?1:0;})();

@@ -13,11 +13,13 @@
 .fn-river-trace .fn-row b {text-align:right;}
 .fn-river-trace .fn-source {display:flex;justify-content:space-between;gap:2%;font-weight:400;font-size:clamp(11px,min(3.3cqw,3.4cqh),21px);border-top:2px solid;padding-top:1cqh;}
 .fn-river-trace .fn-source span:last-child {text-align:right;}
-@container (max-height:300px) { .fn-river-trace .fn-row:nth-child(n+2) {display:none} .fn-river-trace .fn-page {gap:1.5cqh} }
+@container (max-height:300px) and (max-width:619px) { .fn-river-trace .fn-row:nth-child(n+2) {display:none} .fn-river-trace .fn-page {gap:1.5cqh} }
 @container (min-width:620px) and (max-height:390px) { .fn-river-trace .fn-list {display:flex;gap:3%} .fn-river-trace .fn-row {display:block;flex:1} .fn-river-trace .fn-row b {display:block;text-align:left} }
 .fn-river-trace .fn-editorial .fn-long {font-size:clamp(17px,min(6.7cqw,9cqh),62px);}
 .fn-river-trace .fn-editorial .fn-row span {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
 .fn-river-trace .fn-editorial .fn-row b {flex-shrink:0}
+.fn-river-trace .fn-editorial .fn-extra-long {font-size:clamp(16px,min(4.4cqw,6.4cqh),42px);}
+.fn-river-trace .fn-source a {color:inherit;text-decoration:underline;text-underline-offset:2px;}
 .fn-river-trace .fn-head svg {width:1.1em;height:1.1em;vertical-align:-.17em;margin-right:.45em;}
 </style>
 <div class="fn-river-trace half_horizontal"><div class="fn-page">
@@ -35,7 +37,7 @@
   <circle cx="12" cy="12" r="10" />
 </svg>
 River Trace</header>
-<div class="fn-main"><div class="fn-value{% if value.size > 15 %} fn-long{% endif %}">{{ value | default: "Awaiting data" | escape }}</div>
+<div class="fn-main"><div class="fn-value{% if value.size > 15 %} fn-long{% endif %}{% if value.size > 95 %} fn-extra-long{% endif %}">{{ value | default: "Awaiting data" | escape }}</div>
 <div class="fn-caption">{{ caption | escape }}</div></div>
 <div class="fn-list">{% for row in rows limit:3 %}<div class="fn-row"><span>{{ row.label | escape }}</span><b>{{ row.detail | escape }}</b></div>{% endfor %}</div>
 <footer class="fn-source"><span>Environment Agency</span><span>{{ stamp | escape }}</span></footer>

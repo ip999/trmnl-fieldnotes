@@ -6,7 +6,7 @@ Count the UK calendar days to the next bank holiday in your division, including 
 
 ## Install
 
-Import [the ZIP](../../dist/holiday-bridge.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
+Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/holiday-bridge.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
 - UK division — default `england-and-wales`
 

@@ -6,7 +6,7 @@ Find the lowest-carbon continuous hour in Great Britain’s next day of half-hou
 
 ## Install
 
-Import [the ZIP](../../dist/grid-window.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
+Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/grid-window.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
 Runs immediately with the built-in settings.
 

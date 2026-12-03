@@ -6,7 +6,7 @@ Read the European AQI band beside grass, birch and alder concentrations. Pollen 
 
 ## Install
 
-Import [the ZIP](../../dist/air-and-pollen.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
+Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/air-and-pollen.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
 - Latitude — default `51.5`
 - Longitude — default `-0.12`

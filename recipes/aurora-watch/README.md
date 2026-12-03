@@ -6,7 +6,7 @@ Read the latest planetary Kp beside local cloud and solar altitude. A Kp of five
 
 ## Install
 
-Import [the ZIP](../../dist/aurora-watch.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
+Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/aurora-watch.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
 - Latitude — default `51.5`
 - Longitude — default `-0.12`

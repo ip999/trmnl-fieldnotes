@@ -5,5 +5,5 @@ async function observe(c) {
   const [a,b]=await Promise.all([get(midnight),get(midnight-day)]), seconds=number(a.day_length), delta=seconds-number(b.day_length);
   const hm=s=>Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m';
   const polar=seconds===0||seconds>=86400;
-  return board(hm(seconds),'Daylight on '+c.date(midnight),[['Since yesterday',(delta>=0?'+':'−')+Math.floor(Math.abs(delta)/60)+'m '+Math.abs(delta)%60+'s'],['Sunrise',polar?'—':c.time(a.sunrise)],['Sunset',polar?'—':c.time(a.sunset)]],c.zone);
+  return board(hm(seconds),'Daylight on '+c.date(c.now),[['Since yesterday',(delta>=0?'+':'−')+Math.floor(Math.abs(delta)/60)+'m '+Math.abs(delta)%60+'s'],['Sunrise',polar?'—':c.time(a.sunrise)],['Sunset',polar?'—':c.time(a.sunset)]],c.zone);
 }

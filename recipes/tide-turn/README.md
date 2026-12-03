@@ -6,7 +6,7 @@ Read the next predicted high or low at a US station and compare the following th
 
 ## Install
 
-Import [the ZIP](../../dist/tide-turn.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
+Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/tide-turn.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
 - NOAA tide station ID — default `8518750`
 

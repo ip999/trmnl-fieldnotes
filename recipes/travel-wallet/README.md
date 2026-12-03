@@ -6,7 +6,7 @@ Translate a trip budget into three currencies using the latest published referen
 
 ## Install
 
-Import [the ZIP](../../dist/travel-wallet.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
+Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/travel-wallet.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
 - Home currency — default `gbp`
 - Trip budget — default `100`

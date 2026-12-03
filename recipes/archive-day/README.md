@@ -6,7 +6,7 @@ Visit three eras from the English Wikipedia selected anniversaries for today. Th
 
 ## Install
 
-Import [the ZIP](../../dist/archive-day.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
+Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/archive-day.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
 Runs immediately with the built-in settings.
 

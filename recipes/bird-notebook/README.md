@@ -6,7 +6,7 @@ Find recently reported notable species in an eBird region. The notebook condense
 
 ## Install
 
-Import [the ZIP](../../dist/bird-notebook.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
+Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/bird-notebook.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
 - eBird region code — default `GB-ENG`
 - Personal eBird key — required

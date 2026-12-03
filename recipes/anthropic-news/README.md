@@ -6,7 +6,7 @@ Follow announcements from Anthropic’s own newsroom. Entries are sorted by thei
 
 ## Install
 
-Import [the ZIP](../../dist/anthropic-news.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
+Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/anthropic-news.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
 Runs immediately with the built-in settings.
 

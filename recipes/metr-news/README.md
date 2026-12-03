@@ -6,7 +6,7 @@ Follow dated articles from METR about AI evaluation and research. See the leadin
 
 ## Install
 
-Import [the ZIP](../../dist/metr-news.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
+Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/metr-news.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
 Runs immediately with the built-in settings.
 

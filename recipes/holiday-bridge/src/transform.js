@@ -38,5 +38,5 @@ async function observe(c) {
   if(!events.length)return board('Awaiting dates','Government calendar has no later entries.',[],region);
   const next=events[0], days=(Date.parse(next.date)-Date.parse(today))/day;
   const format=e=>new Intl.DateTimeFormat('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(e.date));
-  return board(days===0?'Today':days+' days',next.title,events.slice(0,3).map(e=>[e.title,format(e)]),region.replaceAll('-',' '));
+  return board(days===0?'Today':days+(days===1?' day':' days'),next.title,events.slice(0,3).map(e=>[e.title,format(e)]),region.replaceAll('-',' '));
 }

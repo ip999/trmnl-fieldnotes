@@ -6,7 +6,7 @@ Locate the strongest magnitude 4.5 or larger earthquake in the past day, then co
 
 ## Install
 
-Import [the ZIP](../../dist/seismic-day.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
+Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/seismic-day.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
 Runs immediately with the built-in settings.
 

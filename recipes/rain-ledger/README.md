@@ -6,7 +6,7 @@ Total the last day of reported quarter-hour rain measurements at one English gau
 
 ## Install
 
-Import [the ZIP](../../dist/rain-ledger.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
+Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/rain-ledger.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
 - EA quarter-hour rainfall measure ID — default `E7050-rainfall-tipping_bucket_raingauge-t-15_min-mm`
 

@@ -6,7 +6,7 @@ Estimate natural moonlight from the illuminated fraction, phase and lunar age. T
 
 ## Install
 
-Import [the ZIP](../../dist/lunar-light.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
+Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/lunar-light.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
 Runs immediately with the built-in settings.
 

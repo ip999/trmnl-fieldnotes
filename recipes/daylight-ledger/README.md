@@ -6,7 +6,7 @@ Track the seconds of daylight gained or lost since yesterday, with sunrise and s
 
 ## Install
 
-Import [the ZIP](../../dist/daylight-ledger.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
+Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/daylight-ledger.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
 - Latitude — default `51.5`
 - Longitude — default `-0.12`

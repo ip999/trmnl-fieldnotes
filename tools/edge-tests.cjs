@@ -1,8 +1,8 @@
 // Deliberately vary provider data and installed settings independently of the reference snapshots.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-async function test(slug,payload,settings={},now='2026-12-03T12:00:00Z'){
+async function test(slug,payload,settings={},now='2026-12-03T12:00:00Z',zone='UTC'){
   class Clock extends Date{constructor(...args){super(...(args.length?args:[now]));}}
-  const input={trmnl:{plugin_settings:{custom_fields_values:settings}}};
+  const input={trmnl:{user:{time_zone_iana:zone},plugin_settings:{custom_fields_values:settings}}};
   const code=fs.readFileSync('recipes/'+slug+'/src/transform.js','utf8');
   return vm.runInNewContext(code+'\nrun(input)',{input,Date:Clock,Intl,AbortSignal,fetch:async()=>({ok:true,json:async()=>payload})});
 }
@@ -17,5 +17,12 @@ async function test(slug,payload,settings={},now='2026-12-03T12:00:00Z'){
   assert.equal((await test('bird-notebook',[],{api_key:'fixture-only',region:'GB'})).value,'No reports');
   assert.equal((await test('lunar-light',{}, {},'2000-01-06T18:14:00Z')).value,'0%');
   assert.equal((await test('garden-chill',{}, {latitude:91})).value,'No reading');
+  const rain={items:[{value:'9.5',dateTime:'2026-12-03T11:45Z'}, {value:'10',dateTime:'2026-12-03T11:30Z'}]};
+  const ledger=await test('rain-ledger',rain);
+  assert.equal(ledger.rows[2].detail,'10 mm');
+  assert.equal((await test('holiday-bridge',{'scotland':{events:[{title:'Holiday',date:'2026-12-04'}]}},{region:'scotland'})).value,'1 day');
+  const solar={status:'OK',results:{day_length:86400}};
+  const daylight=await test('daylight-ledger',solar,{},'2026-12-03T12:30:00Z','Pacific/Auckland');
+  assert.equal(daylight.caption,'Daylight on 4 Dec');
   console.log('Edge cases passed.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

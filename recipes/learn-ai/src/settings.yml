@@ -8,17 +8,25 @@ custom_fields:
 - keyname: author_bio
   name: About this recipe
   field_type: author_bio
-  description: 'Learn one AI concept at a time through twenty worked questions. Read
-    the explanation immediately or reveal it later. Every fourth day revisits an earlier
-    card. Source: Google ML glossary · NIST.'
-  learn_more_url: https://developers.google.com/machine-learning/glossary
+  description: 'Learn one AI concept at a time through 220 sourced questions. Read
+    the explanation immediately or reveal it later. Choose a new lesson daily or alternate
+    lessons with one-week reviews. Source: Fieldnotes · sources per card.'
+  learn_more_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/learn-ai
   github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/learn-ai
 - keyname: offset
   name: Start at card offset
   field_type: number
   default: '0'
   min: 0
-  max: 19
+  max: 219
+- keyname: rhythm
+  name: Learning pace
+  field_type: select
+  default: spaced
+  options:
+  - New lesson and one-week review: spaced
+  - New lesson every day: daily
+  - Original three lessons, one review: classic
 - keyname: mode
   name: Answer display
   field_type: select

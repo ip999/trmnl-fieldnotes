@@ -7,7 +7,7 @@ async function observe(c) {
   const answers={'umbrella':[rain>=0.2?'Pack one':'Leave it',rain.toFixed(1)+' mm forecast'],
     'laundry':[dry?'Hang it out':'Use the rack','Six-hour drying window'],
     'layers':[cold<8?'Warm coat':cold<16?'Light layer':'Short sleeves',cold.toFixed(0)+'°C low'],
-    'jog':[run?c.time(run.at):'Wait','Dry, mild running hour']};
+    'jog':[run?(Date.parse(run.at)<=+c.now?'Now':c.time(run.at)):'Wait','Dry, mild running hour']};
   const focus=Object.hasOwn(answers,c.settings.focus)?c.settings.focus:'umbrella';
   return board(...answers[focus],Object.entries(answers).filter(([k])=>k!==focus).map(([k,v])=>[k,v[0]]),'Through '+c.time(Date.parse(hours[5].at)+3600000));
 }

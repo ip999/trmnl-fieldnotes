@@ -6,7 +6,7 @@ Follow one English river-level measure. Compare the latest reading with up to fo
 
 ## Install
 
-Import [the ZIP](../../dist/river-trace.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
+Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/river-trace.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
 - EA level measure ID — default `3400TH-level-stage-i-15_min-mASD`
 

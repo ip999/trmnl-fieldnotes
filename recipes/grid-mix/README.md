@@ -6,7 +6,7 @@ See what is supplying Great Britain now. The renewable share combines wind, sola
 
 ## Install
 
-Import [the ZIP](../../dist/grid-mix.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
+Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/grid-mix.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
 Runs immediately with the built-in settings.
 

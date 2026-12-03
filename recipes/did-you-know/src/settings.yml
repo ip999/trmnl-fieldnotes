@@ -10,8 +10,8 @@ custom_fields:
   field_type: author_bio
   description: 'Read a sourced curiosity each day about planets, oceans and time.
     Each of the sixteen cards explains the observation in a single glance and names
-    its reference. Source: Fieldnotes.'
-  learn_more_url: https://science.nasa.gov/solar-system/
+    its reference. Source: Fieldnotes · sources per card.'
+  learn_more_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/did-you-know
   github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/did-you-know
 - keyname: offset
   name: Start at card offset

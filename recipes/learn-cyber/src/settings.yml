@@ -8,17 +8,25 @@ custom_fields:
 - keyname: author_bio
   name: About this recipe
   field_type: author_bio
-  description: 'Practise everyday security decisions with twenty scenario cards covering
-    sign-in, phishing, backups and reporting. Choose all-day explanations or a scheduled
-    reveal. Source: CISA · Secure Our World.'
-  learn_more_url: https://www.cisa.gov/secure-our-world
+  description: 'Practise everyday security decisions with 210 sourced scenario cards
+    covering sign-in, phishing, backups and reporting. Choose all-day explanations
+    or a scheduled reveal. Source: Fieldnotes · sources per card.'
+  learn_more_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/learn-cyber
   github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/learn-cyber
 - keyname: offset
   name: Start at card offset
   field_type: number
   default: '0'
   min: 0
-  max: 19
+  max: 209
+- keyname: rhythm
+  name: Learning pace
+  field_type: select
+  default: spaced
+  options:
+  - New lesson and one-week review: spaced
+  - New lesson every day: daily
+  - Original three lessons, one review: classic
 - keyname: mode
   name: Answer display
   field_type: select

@@ -10,8 +10,8 @@ custom_fields:
   field_type: author_bio
   description: 'Try one small digital safety task each day. Sixteen action cards cover
     accounts, devices, sharing and recovery, with a concrete way to check each change.
-    Source: CISA · Secure Our World.'
-  learn_more_url: https://www.cisa.gov/secure-our-world
+    Source: Fieldnotes · sources per card.'
+  learn_more_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/safer-setting
   github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/safer-setting
 - keyname: offset
   name: Start at card offset

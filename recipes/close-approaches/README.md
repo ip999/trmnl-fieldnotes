@@ -6,7 +6,7 @@ Compare the nearest catalogued asteroid encounters within 0.05 astronomical unit
 
 ## Install
 
-Import [the ZIP](../../dist/close-approaches.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
+Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/close-approaches.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
 Runs immediately with the built-in settings.
 

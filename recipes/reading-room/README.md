@@ -6,7 +6,7 @@ Discover which articles drew readers to your Wikipedia edition on its latest ava
 
 ## Install
 
-Import [the ZIP](../../dist/reading-room.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
+Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/reading-room.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
 - Wikipedia edition — default `en`
 

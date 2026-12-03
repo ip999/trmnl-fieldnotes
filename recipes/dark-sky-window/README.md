@@ -6,7 +6,7 @@ Pick the least cloudy hour when the Sun is at least twelve degrees below the hor
 
 ## Install
 
-Import [the ZIP](../../dist/dark-sky-window.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
+Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/dark-sky-window.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
 - Latitude — default `51.5`
 - Longitude — default `-0.12`

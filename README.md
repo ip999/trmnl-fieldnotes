@@ -6,6 +6,16 @@
 
 [Submission and GitHub Sync guide](PUBLISHING.md) · [Verification and build instructions](TESTING.md) · [Future recipes and clock feasibility](BACKLOG.md)
 
+## Learning on a playlist
+
+**[Learn AI](recipes/learn-ai/README.md)** has 220 lessons, from reading a confusion matrix to understanding why a generated answer needs verification. **[Learn Cyber Security](recipes/learn-cyber/README.md)** has 210 scenarios covering home devices, account recovery, shared systems and incident response.
+
+Both show a complete question and explanation by default. At the default pace a fresh install gets **440 days of Learn AI** or **420 days of Learn Cyber Security** before the sequence of new lessons starts again. On alternating days a prior question returns for recall. Choose a new lesson every day for a faster pace, or set a reveal hour to try the question before seeing its answer. Sources and numbered cards are available in the [AI index](recipes/learn-ai/CARDS.md) and [cyber security index](recipes/learn-cyber/CARDS.md).
+
+| Learn AI | Learn Cyber Security |
+|---|---|
+| ![AI lesson preview](recipes/learn-ai/screen.png) | ![Cyber security lesson preview](recipes/learn-cyber/screen.png) |
+
 ## Recipe directory
 
 Download one ZIP and choose **Import new** in TRMNL Private Plugins. Open the recipe name for settings, source attribution and screenshot.
@@ -33,8 +43,8 @@ Download one ZIP and choose **Import new** in TRMNL Private Plugins. Open the re
 | [Rain Gauge Ledger](recipes/rain-ledger/README.md) | Total the last day of reported quarter-hour rain measurements at one English gauge. | [ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/rain-ledger.zip) |
 | [Notable Bird Notebook](recipes/bird-notebook/README.md) | Find recently reported notable species in an eBird region. | [ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/bird-notebook.zip) |
 | [Solar X-ray Watch](recipes/solar-flux/README.md) | Compare the latest soft X-ray flux level with its six-hour peak. | [ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/solar-flux.zip) |
-| [Learn AI](recipes/learn-ai/README.md) | Learn one AI concept at a time through twenty worked questions. | [ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/learn-ai.zip) |
-| [Learn Cyber Security](recipes/learn-cyber/README.md) | Practise everyday security decisions with twenty scenario cards covering sign-in, phishing, backups and reporting. | [ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/learn-cyber.zip) |
+| [Learn AI](recipes/learn-ai/README.md) | Learn one AI concept at a time through 220 sourced questions. | [ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/learn-ai.zip) |
+| [Learn Cyber Security](recipes/learn-cyber/README.md) | Practise everyday security decisions with 210 sourced scenario cards covering sign-in, phishing, backups and reporting. | [ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/learn-cyber.zip) |
 | [Did You Know?](recipes/did-you-know/README.md) | Read a sourced curiosity each day about planets, oceans and time. | [ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/did-you-know.zip) |
 | [OpenAI News Desk](recipes/openai-news/README.md) | Follow dated headlines directly from the OpenAI newsroom. | [ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/openai-news.zip) |
 | [Anthropic News Desk](recipes/anthropic-news/README.md) | Follow announcements from Anthropic’s own newsroom. | [ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/anthropic-news.zip) |
