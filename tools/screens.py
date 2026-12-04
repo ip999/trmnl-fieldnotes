@@ -38,10 +38,6 @@ def main():
                     if (layout,w,h)==('full',800,480):
                         page.screenshot(path=str(ROOT/'recipes'/slug/'screen.png'))
                     checked+=1
-        for slug in ['learn-ai','learn-cyber']:
-            page.set_viewport_size(dict(width=800,height=480))
-            page.set_content('<style>html,body{width:100%;height:100%;margin:0}</style>'+(ROOT/'.renders'/f'{slug}-recall.html').read_text())
-            page.screenshot(path=str(ROOT/'recipes'/slug/'recall.png'))
         page.set_content('<style>html,body{width:100%;height:100%;margin:0}</style>'+(ROOT/'.renders/long-headline.html').read_text())
         for w,h in [(800,480),(385,225),(225,385)]:
             page.set_viewport_size(dict(width=w,height=h))

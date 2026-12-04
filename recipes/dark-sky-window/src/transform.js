@@ -31,7 +31,7 @@ async function run(input) {
   }
 }
 
-async function forecast(c) {
+async function forecast(c,count=1) {
   const {lat,lon,now,state}=c;
   const location=lat.toFixed(3)+','+lon.toFixed(3);
   let cache=state.forecast;
@@ -54,7 +54,9 @@ async function forecast(c) {
     }
   }
   c.nextState.forecast=cache;
-  return cache.hours.filter(h=>Date.parse(h[0])>+now-3600000).map(([at,temp,humidity,wind,cloud,rain])=>({at,temp,humidity,wind,cloud,rain}));
+  const hours=cache.hours.filter(h=>Date.parse(h[0])>+now-3600000).slice(0,count);
+  if(hours.length!==count || Date.parse(hours[0][0])>+now || hours.some((h,i)=>i>0 && Date.parse(h[0])-Date.parse(hours[i-1][0])!==3600000))throw Error('Incomplete forecast window');
+  return hours.map(([at,temp,humidity,wind,cloud,rain])=>({at,temp,humidity,wind,cloud,rain}));
 }
 // Approximate solar altitude, including longitude and the equation of time.
 function altitude(at,lat,lon) {
@@ -66,10 +68,9 @@ function altitude(at,lat,lon) {
 }
 
 async function observe(c) {
-  const hours=(await forecast(c)).slice(0,24);
-  if(hours.length<2) throw Error();
+  const hours=await forecast(c,24);
   const dark=hours.filter(h=>altitude(h.at,c.lat,c.lon)<-12);
   const best=dark.sort((a,b)=>a.cloud-b.cloud)[0];
-  return best?board(c.time(best.at),'Least cloud during nautical darkness',dark.slice(0,3).map(h=>[c.date(h.at)+' · '+c.time(h.at),h.cloud.toFixed(0)+'% cloud']),'Next 24 hours'):
+  return best?board(Date.parse(best.at)<=+c.now?'Now':c.time(best.at),c.date(best.at)+' · '+Math.round(best.cloud)+'% cloud'+(best.cloud>=75?' even at the clearest hour':' after dark'),dark.slice(0,3).map(h=>[c.date(h.at)+' · '+c.time(h.at),h.cloud.toFixed(0)+'% cloud']),'Next 24 hours'):
     board('Bright skies','No forecast hour with the Sun below −12°.',[],'Next 24 hours');
 }

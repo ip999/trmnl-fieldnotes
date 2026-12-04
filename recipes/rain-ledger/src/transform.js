@@ -38,5 +38,5 @@ async function observe(c) {
   const records=r.items.filter(p=>Date.parse(p.dateTime)>+c.now-day && Date.parse(p.dateTime)<=+c.now);
   if(!records.length)throw Error();
   const sum=records.reduce((s,p)=>s+number(p.value),0), peak=records.reduce((a,b)=>number(a.value)>=number(b.value)?a:b);
-  return board(sum.toFixed(1)+' mm','Recorded rainfall in the past 24 hours',[['Coverage',records.length+' / 96 intervals'],['Wet intervals',records.filter(p=>p.value>0).length],['Peak quarter hour',peak.value+' mm']],id.split('-')[0]+' · '+c.date(c.now));
+  return board(sum.toFixed(1)+' mm',(records.length<96?'Partial 24-hour total':'Complete 24-hour total'),[['Coverage',records.length+' / 96 intervals'],['Wet intervals',records.filter(p=>p.value>0).length],['Peak quarter hour',peak.value+' mm']],(c.settings.station_label||id.split('-')[0])+' · '+c.date(c.now));
 }

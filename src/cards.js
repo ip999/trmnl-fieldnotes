@@ -1,61 +1,73 @@
-// Calendar days advance at local midnight, including on daylight-saving transitions.
-function integerSetting(value, fallback, maximum) {
-  if (value == null || value === '') return fallback;
-  const parsed = Number(value);
-  return Number.isInteger(parsed) && parsed >= 0 && parsed <= maximum ? parsed : fallback;
+// A deterministic Fisher–Yates shuffle keeps only a small seed in saved state.
+function permutation(size, seed, cycle) {
+  let state = (seed + Math.imul(cycle, 0x9e3779b9)) >>> 0;
+  const order = Array.from({length: size}, (_, i) => i);
+  for (let i = size - 1; i > 0; i--) {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let value = Math.imul(state ^ state >>> 15, state | 1);
+    value ^= value + Math.imul(value ^ value >>> 7, value | 61);
+    const random = ((value ^ value >>> 14) >>> 0) / 4294967296;
+    const j = Math.floor(random * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
 }
 
-function lessonForDay(elapsed, rhythm) {
-  if (rhythm === 'daily') return {index: elapsed, review: false};
-  if (rhythm === 'classic') {
-    const review = elapsed % 4 === 3;
-    return {index: elapsed - Math.floor(elapsed / 4) - (review ? 3 : 0), review};
+function positionAt(dayIndex, state) {
+  const {size, seed, order, opening} = state;
+  if (order === 'published') return (dayIndex + opening) % size;
+  const cycle = Math.floor(dayIndex / size);
+  const cards = permutation(size, seed, cycle);
+  if (!cycle && opening >= 0) {
+    const i = cards.indexOf(opening);
+    [cards[0], cards[i]] = [cards[i], cards[0]];
   }
-  const review = elapsed % 2 === 1;
-  // For the first week, revisit yesterday. Then every new lesson returns seven days later.
-  const studyDay = review ? elapsed - (elapsed >= 7 ? 7 : 1) : elapsed;
-  return {index: Math.floor(studyDay / 2), review};
+  if (cycle && dayIndex % size < 2) {
+    const last = cycle === 1 ? positionAt(size - 1,state) : permutation(size,seed,cycle-1)[size-1];
+    if (cards[0] === last) [cards[0],cards[1]] = [cards[1],cards[0]];
+  }
+  return cards[dayIndex % size];
+}
+
+function previousPosition(elapsed, state, offset) {
+  if (!LEARNING) return (elapsed + offset) % 16;
+  const rhythm = state.rhythm || 'classic';
+  let lesson = elapsed;
+  if (rhythm === 'spaced') {
+    const studyDay = elapsed % 2 ? elapsed - (elapsed >= 7 ? 7 : 1) : elapsed;
+    lesson = Math.floor(studyDay / 2);
+  } else if (rhythm === 'classic') {
+    lesson = elapsed - Math.floor(elapsed / 4) - (elapsed % 4 === 3 ? 3 : 0);
+  }
+  const size = state.rhythm ? DECK.length : 20;
+  return ((lesson + offset + (state.shift || 0)) % size + size) % size;
 }
 
 async function observe(c) {
-  const local = new Intl.DateTimeFormat('en-CA', {
-    timeZone: c.zone, year: 'numeric', month: '2-digit', day: '2-digit'
+  const local = new Intl.DateTimeFormat('en-CA',{
+    timeZone:c.zone, year:'numeric', month:'2-digit', day:'2-digit'
   }).format(c.now);
-  const today = Math.floor(Date.parse(local + 'T00:00:00Z') / day);
-  const existing = Number.isInteger(c.state.first);
-  const first = existing ? Math.min(today, c.state.first) : today;
-  const elapsed = today - first;
-  const offset = integerSetting(c.settings.offset, 0, DECK.length - 1);
-  const requested = c.settings.rhythm;
-  const previous = c.state.rhythm;
-  const rhythm = !LEARNING ? 'daily' : ['spaced', 'daily', 'classic'].includes(requested)
-    ? requested : previous || (existing ? 'classic' : 'spaced');
-  const lesson = lessonForDay(elapsed, rhythm);
+  const today = Math.floor(Date.parse(local+'T00:00:00Z') / day);
+  const size = DECK.length;
+  const order = c.settings.order === 'published' ? 'published' : 'shuffle';
+  const inputOffset = Number(c.settings.offset);
+  const offset = Number.isInteger(inputOffset) && inputOffset >= 0 && inputOffset < size ? inputOffset : 0;
+  const prior = c.state;
+  let state = prior;
 
-  // Upgrades carry forward the displayed card in the original 20-card deck.
-  // A pace change keeps the current card, then follows the selected timetable.
-  let shift = Number.isInteger(c.state.shift) ? c.state.shift : 0;
-  if (LEARNING && existing && !previous) {
-    const oldPosition = (lessonForDay(elapsed, 'classic').index + offset) % 20;
-    shift = oldPosition - lesson.index - offset;
-  } else if (LEARNING && previous && previous !== rhythm) {
-    shift += lessonForDay(elapsed, previous).index - lesson.index;
+  if (prior.size !== size || prior.order !== order || (order === 'published' && prior.offset !== offset)) {
+    let opening = order === 'published' ? offset : -1;
+    if (prior.order && (prior.size !== size || prior.order !== order)) {
+      opening = positionAt(Math.max(0,today-prior.start),prior);
+    } else if (!prior.order && Number.isInteger(prior.first)) {
+      opening = previousPosition(Math.max(0,today-prior.first),prior,offset);
+    }
+    const seed = Number.isInteger(prior.seed) ? prior.seed : Math.floor(Math.random()*4294967296);
+    state = {start:today, size, order, offset, opening, seed};
   }
-  const position = ((lesson.index + offset + shift) % DECK.length + DECK.length) % DECK.length;
-  const [topic, question, answer, sourceIndex] = DECK[position];
-  const [source, link] = SOURCES[sourceIndex] || [];
-  const hour = Number(new Intl.DateTimeFormat('en-GB', {
-    timeZone: c.zone, hour: '2-digit', hourCycle: 'h23'
-  }).format(c.now));
-  const reveal = integerSetting(c.settings.reveal, 16, 23);
-  const hidden = LEARNING && c.settings.mode === 'scheduled' && hour < reveal;
-  const stage = hidden ? 'Recall' : LEARNING ? (lesson.review ? 'Review' : 'Study') : ACTION ? 'Daily action' : 'Daily fact';
-  const caption = hidden ? 'Answer appears after ' + String(reveal).padStart(2, '0') + ':00 local time.' : answer;
-  return {
-    ...board(question, caption, [], stage + ' · ' + (position + 1) + ' / ' + DECK.length),
-    topic: hidden ? 'Recall' : topic,
-    source: hidden ? 'Question' : source,
-    link: hidden ? undefined : link,
-    trmnl_state: LEARNING ? {first, rhythm, shift} : {first}
-  };
+  const position = positionAt(Math.max(0,today-state.start),state);
+  const [topic,title,body,sourceIndex] = DECK[position];
+  const [source,link] = SOURCES[sourceIndex];
+  const label = ACTION ? 'Daily action' : 'Daily fact';
+  return {...board(title,body,[],label+' · '+(position+1)+' / '+size), topic,source,link,trmnl_state:state};
 }

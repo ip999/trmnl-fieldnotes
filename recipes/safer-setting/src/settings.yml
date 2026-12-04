@@ -8,14 +8,21 @@ custom_fields:
 - keyname: author_bio
   name: About this recipe
   field_type: author_bio
-  description: 'Try one small digital safety task each day. Sixteen action cards cover
-    accounts, devices, sharing and recovery, with a concrete way to check each change.
+  description: 'Try one of 208 sourced digital safety actions each day. Each card
+    gives a concrete step for protecting accounts, devices or shared information.
     Source: Fieldnotes · sources per card.'
   learn_more_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/safer-setting
   github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/safer-setting
+- keyname: order
+  name: Card order
+  field_type: select
+  default: shuffle
+  options:
+  - Shuffled: shuffle
+  - Published order: published
 - keyname: offset
-  name: Start at card offset
+  name: Starting offset in published order
   field_type: number
   default: '0'
   min: 0
-  max: 15
+  max: 207

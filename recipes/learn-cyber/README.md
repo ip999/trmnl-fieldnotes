@@ -1,6 +1,6 @@
 # Learn Cyber Security
 
-Practise everyday security decisions with 210 sourced scenario cards covering sign-in, phishing, backups and reporting. Choose all-day explanations or a scheduled reveal.
+Learn from 210 sourced daily security facts covering devices, accounts, privacy and incident response. Each card includes the complete explanation.
 
 ![Full screen](screen.png)
 
@@ -8,23 +8,15 @@ Practise everyday security decisions with 210 sourced scenario cards covering si
 
 Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/learn-cyber.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
-- Start at card offset — default `0`
-- Learning pace — default `spaced`
-- Answer display — default `fact`
-- Reveal hour (local, 0–23) — default `16`
+- Card order — default `shuffle`
+- Starting offset in published order — default `0`
 
 ## Listing and data
 
 Use the opening paragraph as the listing description. Refresh every 60 minutes. Source and attribution: [Fieldnotes · sources per card](https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/learn-cyber). The recipe runs inside TRMNL Serverless. Time labels use the device owner’s IANA time zone when supplied, otherwise UTC. Source-specific time scales are labelled on screen.
 
-## Deck
+## Daily cards
 
-The first successful refresh anchors day one in saved state. Cards advance at local midnight. The offset changes the starting card.
+All 210 cards include their full explanation and a source on the same screen. A personal shuffle advances by local calendar date, on the next refresh. Every card appears once per cycle before the deck reshuffles. A missed day advances the sequence. Card numbers stay fixed for reference. Choose Published order to read the numbered sequence.
 
-210 sourced lessons cover 420 calendar days before the first new lesson repeats at the default pace. On alternate days recall a previous lesson. From day eight each review returns to the question introduced one week earlier. Choose Daily to see a new lesson each day. Scheduled reveal keeps the topic and reference hidden with the answer. Earlier installations carry their place forward.
-
-[Read all questions, answers and sources](CARDS.md). On e-ink, use the displayed card number to look it up.
-
-### Scheduled recall view
-
-![Question before the scheduled answer reveal](recall.png)
+[Browse all 210 cards and sources](CARDS.md).

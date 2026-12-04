@@ -40,7 +40,7 @@
   <path d="M4 4v16" />
 </svg>
 UK AISI Research Desk</header>
-<div class="fn-main"><div class="fn-value{% if value.size > 15 %} fn-long{% endif %}{% if value.size > 95 %} fn-extra-long{% endif %}">{{ value | default: "Awaiting data" | escape }}</div>
+<div class="fn-main"><div class="fn-value{% if value.size > 15 %} fn-long{% endif %}{% if value.size > 95 %} fn-extra-long{% endif %}">{% if article_url %}<a href="{{ article_url | escape }}" style="color:inherit;text-decoration:none">{{ value | escape }}</a>{% else %}{{ value | default: "Awaiting data" | escape }}{% endif %}</div>
 <div class="fn-caption">{{ caption | escape }}</div></div>
 <div class="fn-list">{% for row in rows limit:3 %}<div class="fn-row"><span>{{ row.label | escape }}</span><b>{{ row.detail | escape }}</b></div>{% endfor %}</div>
 <footer class="fn-source"><span>UK AI Security Institute</span><span>{{ stamp | escape }}</span></footer>

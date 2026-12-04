@@ -40,5 +40,5 @@ async function observe(c) {
   const data=await resp.json();
   const birds=[...new Map(data.slice().reverse().map(p=>[p.speciesCode,p])).values()].sort((a,b)=>b.obsDt.localeCompare(a.obsDt));
   if(!birds.length)return board('No reports','No notable sightings reported this week.',[],region);
-  return board(birds[0].comName,'Latest notable report · '+birds[0].obsDt,birds.slice(0,3).map(p=>[p.comName,p.obsDt.slice(5,10)]),region+' · past week');
+  return board(birds[0].comName,'Latest notable report · '+birds[0].obsDt,birds.slice(1,4).map(p=>[p.comName,p.obsDt.slice(5,10)]),region+' · past week');
 }

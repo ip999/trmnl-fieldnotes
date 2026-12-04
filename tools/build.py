@@ -13,10 +13,9 @@ def field(key, name, default, kind='string', **extra):
 FEEDS=json.loads((SRC/'feeds.json').read_text())
 def fields(slug):
     if (SRC/'decks'/f'{slug}.tsv').exists():
-        options=[field('offset','Start at card offset',0,'number',min=0,max=len((SRC/'decks'/f'{slug}.tsv').read_text().splitlines())-1)]
-        if slug.startswith('learn-'):
-            options.extend([field('rhythm','Learning pace','spaced','select',options=[{'New lesson and one-week review':'spaced'},{'New lesson every day':'daily'},{'Original three lessons, one review':'classic'}]),field('mode','Answer display','fact','select',options=[{'Fact card':'fact'},{'Scheduled reveal':'scheduled'}]),field('reveal','Reveal hour (local, 0–23)',16,'number',min=0,max=23)])
-        return options
+        length=len((SRC/'decks'/f'{slug}.tsv').read_text().splitlines())
+        return [field('order','Card order','shuffle','select',options=[{'Shuffled':'shuffle'},{'Published order':'published'}]),
+                field('offset','Starting offset in published order',0,'number',min=0,max=length-1)]
     loc = [field('latitude','Latitude',51.5,'number',min=-90,max=90,step=0.001),field('longitude','Longitude',-0.12,'number',min=-180,max=180,step=0.001)]
     result = loc if slug in WEATHER | {'air-and-pollen','daylight-ledger'} else []
     extra = {
@@ -31,7 +30,10 @@ def fields(slug):
         'tide-turn':[field('station','NOAA tide station ID','8518750',description='Choose a seven-digit station with high/low predictions from <a href="https://tidesandcurrents.noaa.gov/">NOAA</a>.')],
         'bird-notebook':[field('region','eBird region code','GB-ENG'),dict(keyname='api_key',name='Personal eBird key',field_type='password',description='Request a key from <a href="https://ebird.org/api/keygen">eBird</a>.')],
     }
-    return result + extra.get(slug,[])
+    result=result+extra.get(slug,[])
+    if slug in {'rain-ledger','river-trace'}:
+        result.append(dict(keyname='station_label',name='Gauge name on screen',field_type='string',optional=True))
+    return result
 
 def read_cards(path):
     cards = [line.split('\t') for line in path.read_text().splitlines()]
@@ -51,7 +53,7 @@ def read_cards(path):
 
 def card_index(cards, target):
     with target.open('w') as out:
-        out.write('# Card index\n\nNumbers match the learning screen. Use the source beside each answer to read further.\n')
+        out.write('# Card index\n\nNumbers match the screen in both shuffled and published order. Follow the source beside each card to read further.\n')
         for start in range(0, len(cards), 25):
             group = cards[start:start+25]
             out.write(f'\n## Cards {start+1}–{start+len(group)}\n\n')
@@ -96,6 +98,8 @@ def build():
             template=(SRC/'screen.liquid').read_text()
             if deck.exists():
                 template=template.replace('<header class="fn-head">__TITLE__</header>', '<header class="fn-head">__TITLE__ · {{ topic | escape }}</header>').replace('__CREDIT__</span>', '{% if link %}<a href="{{ link | escape }}">{{ source | escape }}</a>{% else %}{{ source | default: "__CREDIT__" | escape }}{% endif %}</span>')
+            if slug in FEEDS:
+                template=template.replace('{{ value | default: "Awaiting data" | escape }}','{% if article_url %}<a href="{{ article_url | escape }}" style="color:inherit;text-decoration:none">{{ value | escape }}</a>{% else %}{{ value | default: "Awaiting data" | escape }}{% endif %}')
             if slug in FEEDS or deck.exists():
                 template=template.replace('<div class="fn-page">','<div class="fn-page fn-editorial">')
             for key,val in dict(SLUG=slug,VIEW=layout,TITLE=title,CREDIT=credit).items():
@@ -111,14 +115,8 @@ def build():
         (folder/'README.md').write_text(f'# {title}\n\n{blurb}\n\n![Full screen](screen.png)\n\n## Install\n\nImport [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/{slug}.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.\n\n{settingdoc}\n\n## Listing and data\n\nUse the opening paragraph as the listing description. Refresh every {interval} minutes. Source and attribution: [{credit}]({url}). The recipe runs inside TRMNL Serverless. Time labels use the device owner’s IANA time zone when supplied, otherwise UTC. Source-specific time scales are labelled on screen.\n')
         if deck.exists():
             with (folder/'README.md').open('a') as doc:
-                doc.write('\n## Deck\n\nThe first successful refresh anchors day one in saved state. Cards advance at local midnight. The offset changes the starting card.\n\n')
-                if slug.startswith('learn-'):
-                    card_index(cards, folder/'CARDS.md')
-                    doc.write(f'{len(cards)} sourced lessons cover {len(cards)*2} calendar days before the first new lesson repeats at the default pace. On alternate days recall a previous lesson. From day eight each review returns to the question introduced one week earlier. Choose Daily to see a new lesson each day. Scheduled reveal keeps the topic and reference hidden with the answer. Earlier installations carry their place forward.\n\n')
-                    doc.write('[Read all questions, answers and sources](CARDS.md). On e-ink, use the displayed card number to look it up.\n\n### Scheduled recall view\n\n![Question before the scheduled answer reveal](recall.png)\n')
-                else:
-                    for topic, question, answer, label, link in cards:
-                        doc.write(f'- **{question}** {answer} [{label}]({link})\n')
+                card_index(cards,folder/'CARDS.md')
+                doc.write(f'\n## Daily cards\n\nAll {len(cards)} cards include their full explanation and a source on the same screen. A personal shuffle advances by local calendar date, on the next refresh. Every card appears once per cycle before the deck reshuffles. A missed day advances the sequence. Card numbers stay fixed for reference. Choose Published order to read the numbered sequence.\n\n[Browse all {len(cards)} cards and sources](CARDS.md).\n')
         index.append(dict(slug=slug,title=title,query=query))
     (ROOT/'tools/index.json').write_text(json.dumps(index,indent=2)+'\n')
 if __name__=='__main__': build()

@@ -31,7 +31,7 @@ async function run(input) {
   }
 }
 
-async function forecast(c) {
+async function forecast(c,count=1) {
   const {lat,lon,now,state}=c;
   const location=lat.toFixed(3)+','+lon.toFixed(3);
   let cache=state.forecast;
@@ -54,7 +54,9 @@ async function forecast(c) {
     }
   }
   c.nextState.forecast=cache;
-  return cache.hours.filter(h=>Date.parse(h[0])>+now-3600000).map(([at,temp,humidity,wind,cloud,rain])=>({at,temp,humidity,wind,cloud,rain}));
+  const hours=cache.hours.filter(h=>Date.parse(h[0])>+now-3600000).slice(0,count);
+  if(hours.length!==count || Date.parse(hours[0][0])>+now || hours.some((h,i)=>i>0 && Date.parse(h[0])-Date.parse(hours[i-1][0])!==3600000))throw Error('Incomplete forecast window');
+  return hours.map(([at,temp,humidity,wind,cloud,rain])=>({at,temp,humidity,wind,cloud,rain}));
 }
 // Approximate solar altitude, including longitude and the equation of time.
 function altitude(at,lat,lon) {

@@ -24,5 +24,10 @@ async function test(slug,payload,settings={},now='2026-12-03T12:00:00Z',zone='UT
   const solar={status:'OK',results:{day_length:86400}};
   const daylight=await test('daylight-ledger',solar,{},'2026-12-03T12:30:00Z','Pacific/Auckland');
   assert.equal(daylight.caption,'Daylight on 4 Dec');
+  const short={properties:{timeseries:[{time:'2026-12-03T12:00Z',data:{instant:{details:{air_temperature:8,relative_humidity:60,wind_speed:1,cloud_area_fraction:5}},next_1_hours:{details:{precipitation_amount:0}}}}]}};
+  assert.equal((await test('garden-chill',short)).value,'No reading');
+  assert.equal((await test('reading-room',{items:[{articles:[{article:'Special:Search',views:100},{article:'Star_Trek:_Voyager',views:90}]}]})).value,'Star Trek: Voyager');
+  const wrongDuration={data:[{from:'2026-12-03T13:00Z',to:'2026-12-03T13:15Z',intensity:{forecast:3}},{from:'2026-12-03T13:15Z',to:'2026-12-03T13:30Z',intensity:{forecast:4}}]};
+  assert.equal((await test('grid-window',wrongDuration)).value,'No reading');
   console.log('Edge cases passed.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

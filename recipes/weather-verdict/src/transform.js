@@ -31,7 +31,7 @@ async function run(input) {
   }
 }
 
-async function forecast(c) {
+async function forecast(c,count=1) {
   const {lat,lon,now,state}=c;
   const location=lat.toFixed(3)+','+lon.toFixed(3);
   let cache=state.forecast;
@@ -54,7 +54,9 @@ async function forecast(c) {
     }
   }
   c.nextState.forecast=cache;
-  return cache.hours.filter(h=>Date.parse(h[0])>+now-3600000).map(([at,temp,humidity,wind,cloud,rain])=>({at,temp,humidity,wind,cloud,rain}));
+  const hours=cache.hours.filter(h=>Date.parse(h[0])>+now-3600000).slice(0,count);
+  if(hours.length!==count || Date.parse(hours[0][0])>+now || hours.some((h,i)=>i>0 && Date.parse(h[0])-Date.parse(hours[i-1][0])!==3600000))throw Error('Incomplete forecast window');
+  return hours.map(([at,temp,humidity,wind,cloud,rain])=>({at,temp,humidity,wind,cloud,rain}));
 }
 // Approximate solar altitude, including longitude and the equation of time.
 function altitude(at,lat,lon) {
@@ -66,8 +68,7 @@ function altitude(at,lat,lon) {
 }
 
 async function observe(c) {
-  const hours=(await forecast(c)).slice(0,6);
-  if(hours.length!==6) throw Error();
+  const hours=await forecast(c,6);
   const rain=hours.reduce((n,h)=>n+h.rain,0), cold=Math.min(...hours.map(h=>h.temp));
   const dry=hours.every(h=>h.rain===0 && h.humidity<75 && h.wind>=1 && altitude(h.at,c.lat,c.lon)>0);
   const run=hours.find(h=>h.temp>=5 && h.temp<=20 && h.rain<0.2 && h.wind<7);
@@ -76,5 +77,7 @@ async function observe(c) {
     'layers':[cold<8?'Warm coat':cold<16?'Light layer':'Short sleeves',cold.toFixed(0)+'°C low'],
     'jog':[run?(Date.parse(run.at)<=+c.now?'Now':c.time(run.at)):'Wait','Dry, mild running hour']};
   const focus=Object.hasOwn(answers,c.settings.focus)?c.settings.focus:'umbrella';
-  return board(...answers[focus],Object.entries(answers).filter(([k])=>k!==focus).map(([k,v])=>[k,v[0]]),'Through '+c.time(Date.parse(hours[5].at)+3600000));
+  const [verdict,reason]=answers[focus];
+  const labels={umbrella:"Umbrella",laundry:"Drying laundry",layers:"Layers",jog:"Jogging"};
+  return board(verdict,labels[focus]+" · "+reason,Object.entries(answers).filter(([k])=>k!==focus).map(([k,v])=>[k,v[0]]),'Through '+c.time(Date.parse(hours[5].at)+3600000));
 }

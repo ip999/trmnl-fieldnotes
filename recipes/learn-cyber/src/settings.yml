@@ -8,35 +8,21 @@ custom_fields:
 - keyname: author_bio
   name: About this recipe
   field_type: author_bio
-  description: 'Practise everyday security decisions with 210 sourced scenario cards
-    covering sign-in, phishing, backups and reporting. Choose all-day explanations
-    or a scheduled reveal. Source: Fieldnotes · sources per card.'
+  description: 'Learn from 210 sourced daily security facts covering devices, accounts,
+    privacy and incident response. Each card includes the complete explanation. Source:
+    Fieldnotes · sources per card.'
   learn_more_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/learn-cyber
   github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/learn-cyber
+- keyname: order
+  name: Card order
+  field_type: select
+  default: shuffle
+  options:
+  - Shuffled: shuffle
+  - Published order: published
 - keyname: offset
-  name: Start at card offset
+  name: Starting offset in published order
   field_type: number
   default: '0'
   min: 0
   max: 209
-- keyname: rhythm
-  name: Learning pace
-  field_type: select
-  default: spaced
-  options:
-  - New lesson and one-week review: spaced
-  - New lesson every day: daily
-  - Original three lessons, one review: classic
-- keyname: mode
-  name: Answer display
-  field_type: select
-  default: fact
-  options:
-  - Fact card: fact
-  - Scheduled reveal: scheduled
-- keyname: reveal
-  name: Reveal hour (local, 0–23)
-  field_type: number
-  default: '16'
-  min: 0
-  max: 23

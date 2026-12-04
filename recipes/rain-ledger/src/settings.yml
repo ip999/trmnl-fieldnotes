@@ -17,3 +17,7 @@ custom_fields:
   name: EA quarter-hour rainfall measure ID
   field_type: string
   default: E7050-rainfall-tipping_bucket_raingauge-t-15_min-mm
+- keyname: station_label
+  name: Gauge name on screen
+  field_type: string
+  optional: true

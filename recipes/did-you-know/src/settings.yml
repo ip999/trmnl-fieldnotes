@@ -8,14 +8,21 @@ custom_fields:
 - keyname: author_bio
   name: About this recipe
   field_type: author_bio
-  description: 'Read a sourced curiosity each day about planets, oceans and time.
-    Each of the sixteen cards explains the observation in a single glance and names
-    its reference. Source: Fieldnotes · sources per card.'
+  description: 'Discover 210 sourced curiosities from across science and the natural
+    world. Each daily card pairs a fact with the explanation behind it. Source: Fieldnotes
+    · sources per card.'
   learn_more_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/did-you-know
   github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/did-you-know
+- keyname: order
+  name: Card order
+  field_type: select
+  default: shuffle
+  options:
+  - Shuffled: shuffle
+  - Published order: published
 - keyname: offset
-  name: Start at card offset
+  name: Starting offset in published order
   field_type: number
   default: '0'
   min: 0
-  max: 15
+  max: 209

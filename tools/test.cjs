@@ -42,7 +42,9 @@ async function check({slug}) {
     return {ok:true,text:async()=>hit.payload,json:async()=>structuredClone(hit.payload)};
   }
   class Clock extends Date {constructor(...args){super(...(args.length?args:[fixture.date]));} static now(){return Date.parse(fixture.date);}}
-  function execute(network,args=input){return vm.runInNewContext(raw+'\nrun(input)',{fetch:network,input:args,Date:Clock,Intl,AbortSignal});}
+  const math=Object.create(Math);
+  math.random=()=>0.125; // Stable demo installation seed for screenshot and replay.
+  function execute(network,args=input){return vm.runInNewContext(raw+'\nrun(input)',{fetch:network,input:args,Date:Clock,Math:math,Intl,AbortSignal,URL});}
   const data=await execute(fetch);
   assert.notEqual(data.value,'No reading',slug+' failed to obtain a reading');
   assert.ok(data.caption && data.stamp && Array.isArray(data.rows));

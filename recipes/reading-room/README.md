@@ -1,6 +1,6 @@
 # The Reading Room
 
-Discover which articles drew readers to your Wikipedia edition on its latest available complete UTC day. The ranking filters the main page and titles containing a colon.
+Discover which articles drew readers to your Wikipedia edition on its latest available complete UTC day. The ranking filters main pages and common non-article namespaces.
 
 ![Full screen](screen.png)
 

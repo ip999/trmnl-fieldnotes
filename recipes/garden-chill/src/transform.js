@@ -31,7 +31,7 @@ async function run(input) {
   }
 }
 
-async function forecast(c) {
+async function forecast(c,count=1) {
   const {lat,lon,now,state}=c;
   const location=lat.toFixed(3)+','+lon.toFixed(3);
   let cache=state.forecast;
@@ -54,7 +54,9 @@ async function forecast(c) {
     }
   }
   c.nextState.forecast=cache;
-  return cache.hours.filter(h=>Date.parse(h[0])>+now-3600000).map(([at,temp,humidity,wind,cloud,rain])=>({at,temp,humidity,wind,cloud,rain}));
+  const hours=cache.hours.filter(h=>Date.parse(h[0])>+now-3600000).slice(0,count);
+  if(hours.length!==count || Date.parse(hours[0][0])>+now || hours.some((h,i)=>i>0 && Date.parse(h[0])-Date.parse(hours[i-1][0])!==3600000))throw Error('Incomplete forecast window');
+  return hours.map(([at,temp,humidity,wind,cloud,rain])=>({at,temp,humidity,wind,cloud,rain}));
 }
 // Approximate solar altitude, including longitude and the equation of time.
 function altitude(at,lat,lon) {
@@ -66,7 +68,7 @@ function altitude(at,lat,lon) {
 }
 
 async function observe(c) {
-  const hours=(await forecast(c)).slice(0,24), limit=number(c.settings.threshold??3);
+  const hours=await forecast(c,24), limit=number(c.settings.threshold??3);
   const chilly=hours.filter(h=>h.temp<=limit), low=hours.reduce((a,b)=>a.temp<=b.temp?a:b);
-  return board(chilly.length?'Cover plants':'Above threshold','Lowest forecast air temperature is '+low.temp+'°C',[['First cool hour',chilly.length?c.date(chilly[0].at)+' · '+c.time(chilly[0].at):'None'],['Hours at or below '+limit+'°C',chilly.length],['Minimum at',c.time(low.at)]],'Next 24 hours');
+  return board(chilly.length?'Cover threshold reached':'Above threshold','Lowest forecast air temperature is '+low.temp+'°C',[['First cool hour',chilly.length?c.date(chilly[0].at)+' · '+c.time(chilly[0].at):'None'],['Hours at or below '+limit+'°C',chilly.length],['Minimum at',c.time(low.at)]],'Next 24 hours');
 }

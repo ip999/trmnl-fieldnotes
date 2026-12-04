@@ -6,85 +6,84 @@ const {Liquid} = require('liquidjs');
 const engine = new Liquid();
 const base = Date.parse('2026-12-01T00:00:00Z');
 const day = 86400000;
-const first = base / day;
 
 async function exercise(slug) {
-  const cards = fs.readFileSync('src/decks/' + slug + '.tsv', 'utf8').trimEnd().split('\n').map(row => row.split('\t'));
-  const compiled = new vm.Script(fs.readFileSync('recipes/' + slug + '/src/transform.js', 'utf8') + '\nrun(input)');
-  const markup = fs.readFileSync('recipes/' + slug + '/src/quadrant.liquid', 'utf8');
-  const learning = slug.startsWith('learn-');
-  const count = cards.length;
-  if (learning) assert.ok(count >= 200, slug + ' needs at least 200 lessons');
-  assert.equal(new Set(cards.map(row => row[1].trim().toLowerCase())).size, count);
+  const cards = fs.readFileSync('src/decks/' + slug + '.tsv','utf8').trimEnd().split('\n').map(row=>row.split('\t'));
+  const code = fs.readFileSync('recipes/'+slug+'/src/transform.js','utf8');
+  const markup = fs.readFileSync('recipes/'+slug+'/src/quadrant.liquid','utf8');
+  const size = cards.length;
+  assert.ok(size>=200);
+  assert.equal(new Set(cards.map(row=>row[1].trim().toLowerCase())).size,size);
+  assert.equal(new Set(cards.map(row=>row[2].trim().toLowerCase())).size,size);
+  const titles = new Map(cards.map((row,i)=>[row[1],i]));
   let timestamp = base;
-  class Clock extends Date {
-    constructor(...args) { super(...(args.length ? args : [timestamp])); }
-  }
-  // Each call gets a fresh global scope, just as a new serverless run would.
-  function get(d, hour, settings = {}, zone = 'UTC', state = {}) {
-    timestamp = base + (d * 24 + hour) * 3600000;
-    return compiled.runInNewContext({Date: Clock, Intl, input: {trmnl: {
-      state, user: {time_zone_iana: zone}, plugin_settings: {custom_fields_values: settings}
-    }}});
+  class Clock extends Date {constructor(...args){super(...(args.length?args:[timestamp]));}}
+  const math=Object.create(Math);
+  math.random=()=>0.125;
+  const scope=vm.createContext({Date:Clock,Intl,Math:math});
+  vm.runInContext(code,scope);
+  function get(d,state={},settings={},hour=12,zone='UTC'){
+    timestamp=base+(d*24+hour)*3600000;
+    return scope.run({trmnl:{state,user:{time_zone_iana:zone},plugin_settings:{custom_fields_values:settings}}});
   }
 
-  let state = {};
-  const studied = [];
-  const reviewed = new Set();
-  const cases = [];
-  for (let d = 0; d < (learning ? count * 2 + 7 : count); d++) {
-    const card = await get(d,12,{},'UTC',state);
-    state = card.trmnl_state;
-    assert.equal(state.first,first);
-    if (learning && d % 2) {
-      const expected = cards[((d - (d >= 7 ? 7 : 1)) / 2) % count];
-      assert.equal(card.value, expected[1]);
-      reviewed.add(card.value);
-      continue;
-    }
-    if (studied.length === count) continue;
-    const row = cards[studied.length];
-    assert.equal(card.value, row[1]);
-    assert.equal(card.caption, row[2]);
-    if (row.length === 5) {
-      assert.equal(card.source, row[3]);
-      assert.equal(card.link, row[4]);
-    }
-    studied.push(card.value);
-    cases.push({slug, offset: studied.length - 1, html: await engine.parseAndRender(markup,card)});
+  let state={};
+  const cases=[];
+  const cycles=[[],[],[]];
+  for(let d=0;d<size*3;d++){
+    const card=await get(d,state);
+    state=card.trmnl_state;
+    const i=titles.get(card.value);
+    assert.ok(i!==undefined);
+    const row=cards[i];
+    assert.equal(card.caption,row[2]);
+    assert.equal(card.source,row[3]);
+    assert.equal(card.link,row[4]);
+    assert.ok(card.stamp.endsWith((i+1)+' / '+size));
+    assert.ok(!card.value.endsWith('?'),slug+' '+card.value);
+    cycles[Math.floor(d/size)].push(i);
+    if(d<size) cases.push({slug,offset:i,html:await engine.parseAndRender(markup,card)});
   }
-  assert.equal(studied.length, count);
-  if (learning) {
-    assert.equal(reviewed.size,count);
-    const settings = {mode:'scheduled',reveal:16};
-    const morning = await get(0,15,settings);
-    const afternoon = await get(0,16,settings);
-    const full = fs.readFileSync('recipes/' + slug + '/src/full.liquid', 'utf8');
-    fs.writeFileSync('.renders/' + slug + '-recall.html', await engine.parseAndRender(full,morning));
-    assert.equal(morning.value,afternoon.value);
-    assert.equal(morning.topic,'Recall');
-    assert.equal(morning.link,undefined);
-    assert.equal(morning.source,'Question');
-    assert.equal(afternoon.link,cards[0][4]);
-    assert.equal((await get(0,16,settings,'America/New_York')).caption,morning.caption);
-    assert.equal((await get(0,12,{offset:count-1})).value,cards[count-1][1]);
-    assert.equal((await get(0,12,{offset:'unusable'})).value,cards[0][1]);
-    const legacyDay = 42;
-    const upgraded = await get(legacyDay,12,{},'UTC',{first});
-    assert.equal(upgraded.value,cards[(legacyDay-Math.floor(legacyDay/4))%20][1]);
-    const wrapped = await get(legacyDay,12,{offset:15},'UTC',{first});
-    assert.equal(wrapped.value,cards[(legacyDay-Math.floor(legacyDay/4)+15)%20][1]);
-    const changed = await get(legacyDay,12,{rhythm:'daily'},'UTC',upgraded.trmnl_state);
-    assert.equal(upgraded.value,changed.value);
-    const tomorrow = await get(legacyDay+1,12,{rhythm:'daily'},'UTC',changed.trmnl_state);
-    assert.notEqual(tomorrow.value,changed.value);
+  for(const cycle of cycles) assert.equal(new Set(cycle).size,size);
+  assert.notDeepEqual(cycles[0],cycles[1]);
+  assert.notEqual(cycles[0].at(-1),cycles[1][0]);
+  assert.notEqual(cycles[1].at(-1),cycles[2][0]);
+  assert.notDeepEqual(cycles[0],Array.from({length:size},(_,i)=>i));
+
+  const initial=await get(0);
+  assert.equal((await get(0,initial.trmnl_state,{},23)).value,initial.value);
+  assert.equal(titles.get((await get(45,initial.trmnl_state)).value),cycles[0][45]);
+  math.random=()=>0.89;
+  const other=await get(0);
+  const otherWeek=[];
+  for(let d=0;d<7;d++) otherWeek.push(titles.get((await get(d,other.trmnl_state)).value));
+  assert.notDeepEqual(otherWeek,cycles[0].slice(0,7));
+  const past={first:Math.floor(base/day)};
+  const elapsed=42;
+  const learning=slug.startsWith('learn-');
+  const index=learning?((elapsed-Math.floor(elapsed/4)+15)%20):(elapsed+15)%16;
+  const upgraded=await get(elapsed,past,{offset:15});
+  assert.equal(upgraded.value,cards[index][1]);
+  assert.equal((await get(elapsed,upgraded.trmnl_state,{offset:15},23)).value,upgraded.value);
+  if(learning){
+    const spaced=await get(42,{...past,rhythm:'spaced',shift:0},{});
+    assert.equal(spaced.value,cards[21][1]);
+    const before=await get(42,spaced.trmnl_state,{mode:'scheduled',reveal:16},6);
+    assert.equal(before.caption,spaced.caption);
   }
+  const ordered=await get(0,{}, {order:'published',offset:size-1});
+  assert.equal(ordered.value,cards.at(-1)[1]);
+  assert.equal((await get(1,ordered.trmnl_state,{order:'published',offset:size-1})).value,cards[0][1]);
+  const switched=await get(0,ordered.trmnl_state,{order:'shuffle'});
+  assert.equal(switched.value,ordered.value);
+  const late=await get(0,{}, {},23,'America/New_York');
+  assert.equal((await get(1,late.trmnl_state,{},2,'America/New_York')).value,late.value);
+  assert.notEqual((await get(1,late.trmnl_state,{},6,'America/New_York')).value,late.value);
   return cases;
 }
-
 (async()=>{
   const cases=[];
-  for (const slug of ['learn-ai','learn-cyber','did-you-know','safer-setting']) cases.push(...await exercise(slug));
+  for(const slug of ['learn-ai','learn-cyber','did-you-know','safer-setting'])cases.push(...await exercise(slug));
   fs.writeFileSync('.renders/cards.json',JSON.stringify(cases));
-  console.log(cases.length + ' cards checked, including every source, full rotation, one-week review and upgrade paths.');
+  console.log(cases.length+' sourced cards checked across three complete shuffle cycles, upgrades and local midnight.');
 })().catch(err=>{console.error(err);process.exitCode=1;});

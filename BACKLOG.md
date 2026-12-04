@@ -3,7 +3,7 @@
 | Idea | First version and validation question |
 |---|---|
 | Learn Statistics | Reuse the card engine for base rates, sampling, uncertainty and chart reading. Use small numerical examples with answers that can be checked mentally. |
-| Learn Astronomy | Teach apparent motion, angular distance, observing conditions and optics. Add recall questions that can be tried outdoors. |
+| Learn Astronomy | Teach apparent motion, angular distance, observing conditions and optics. Pair an observable sky feature with a self-contained explanation. |
 | Learn UK Sign Language fingerspelling | A visual deck needs accurate two-handed diagrams and review by a fluent BSL signer. Test hand orientation on OG before scaling up. |
 | Learn Electricity | Use appliance labels and example tariffs to teach watts, watt-hours, energy budgets and peak demand. |
 | Did You Know? Natural history | Add a separately selectable deck, with primary museum and natural-history references for each explanation. |

@@ -15,6 +15,7 @@ function extractNews(text) {
   if(FEED.kind==='aisi'){
     return text.split(/class="work-card-wrapper\b/).slice(1).map(block=>({
       title:plain(block.match(/fs-list-field="title"[^>]*>([\s\S]*?)<\/h3>/)?.[1]||''),
+      category:plain(block.match(/fs-list-field="category"[^>]*>([^<]*)</)?.[1]||''),
       date:plain(block.match(/fs-list-field="date"[^>]*>([^<]*)</)?.[1]||''),
       link:block.match(/href="(\/research\/[^"]+)"/)?.[1]
     }));
@@ -35,5 +36,15 @@ async function observe(c) {
   const unique=articles.filter((a,i)=>articles.findIndex(b=>a.title===b.title)===i).slice(0,4);
   if(!unique.length)throw Error();
   const published=a=>new Date(a.date).toISOString().slice(0,10);
-  return board(unique[0].title,'Published '+published(unique[0]),unique.slice(1).map(a=>[a.title,published(a)]),'Publication desk');
+  const lead=unique[0];
+  const origin=new URL(FEED.url);
+  const caption=(lead.category?lead.category+' · ':'Published ')+published(lead);
+  const result=board(lead.title,caption,unique.slice(1).map(a=>[a.title,published(a)]),origin.hostname.replace(/^www\./,''));
+  if(lead.link){
+    try{
+      const url=new URL(lead.link,origin);
+      if(url.origin===origin.origin)result.article_url=url.href;
+    } catch { /* A malformed publisher link must not suppress the dated headline. */ }
+  }
+  return result;
 }

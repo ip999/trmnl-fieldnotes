@@ -2,19 +2,24 @@
 
 29 standalone e-ink recipes for everyday decisions, skywatching, field observations, learning and publisher news. Each recipe includes four Liquid layouts, a Serverless transform, settings, a monochrome icon, a screenshot and an import ZIP.
 
-**Start with [the marketplace collision review](CATALOGUE.md).** Of the 29 builds, 10 have a distinct use case in the reviewed catalogue, 12 have a specific angle in a populated category, and 7 substantially overlap existing recipes. All are available for private use.
+**Start with the [critical review of all 29 recipes](REVIEW.md)** for submission decisions and weaknesses. The [marketplace audit](CATALOGUE.md) documents overlap with existing public recipes.
 
-[Submission and GitHub Sync guide](PUBLISHING.md) · [Verification and build instructions](TESTING.md) · [Future recipes and clock feasibility](BACKLOG.md)
+[Submission and GitHub Sync guide](PUBLISHING.md) · [Tests and build instructions](TESTING.md) · [Future ideas](BACKLOG.md)
 
-## Learning on a playlist
+## Daily cards
 
-**[Learn AI](recipes/learn-ai/README.md)** has 220 lessons, from reading a confusion matrix to understanding why a generated answer needs verification. **[Learn Cyber Security](recipes/learn-cyber/README.md)** has 210 scenarios covering home devices, account recovery, shared systems and incident response.
+Each card gives a complete fact, explanation or action in one glance. Each installation shuffles its own deck, holds the same card throughout the local day and exhausts the deck before reshuffling. Published order is available in settings. Reference numbers remain stable in both modes.
 
-Both show a complete question and explanation by default. At the default pace a fresh install gets **440 days of Learn AI** or **420 days of Learn Cyber Security** before the sequence of new lessons starts again. On alternating days a prior question returns for recall. Choose a new lesson every day for a faster pace, or set a reveal hour to try the question before seeing its answer. Sources and numbered cards are available in the [AI index](recipes/learn-ai/CARDS.md) and [cyber security index](recipes/learn-cyber/CARDS.md).
+| Deck | Unique cards per cycle | Card index |
+|---|---:|---|
+| [Learn AI](recipes/learn-ai/) | 220 | [AI facts and worked examples](recipes/learn-ai/CARDS.md) |
+| [Learn Cyber Security](recipes/learn-cyber/) | 210 | [Security facts](recipes/learn-cyber/CARDS.md) |
+| [Did You Know?](recipes/did-you-know/) | 210 | [Science, history, music and more](recipes/did-you-know/CARDS.md) |
+| [One Safer Setting](recipes/safer-setting/) | 208 | [Practical safety actions](recipes/safer-setting/CARDS.md) |
 
-| Learn AI | Learn Cyber Security |
+| Did You Know? | One Safer Setting |
 |---|---|
-| ![AI lesson preview](recipes/learn-ai/screen.png) | ![Cyber security lesson preview](recipes/learn-cyber/screen.png) |
+| ![Daily curiosity](recipes/did-you-know/screen.png) | ![Safety action](recipes/safer-setting/screen.png) |
 
 ## Recipe directory
 
@@ -43,14 +48,14 @@ Download one ZIP and choose **Import new** in TRMNL Private Plugins. Open the re
 | [Rain Gauge Ledger](recipes/rain-ledger/README.md) | Total the last day of reported quarter-hour rain measurements at one English gauge. | [ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/rain-ledger.zip) |
 | [Notable Bird Notebook](recipes/bird-notebook/README.md) | Find recently reported notable species in an eBird region. | [ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/bird-notebook.zip) |
 | [Solar X-ray Watch](recipes/solar-flux/README.md) | Compare the latest soft X-ray flux level with its six-hour peak. | [ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/solar-flux.zip) |
-| [Learn AI](recipes/learn-ai/README.md) | Learn one AI concept at a time through 220 sourced questions. | [ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/learn-ai.zip) |
-| [Learn Cyber Security](recipes/learn-cyber/README.md) | Practise everyday security decisions with 210 sourced scenario cards covering sign-in, phishing, backups and reporting. | [ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/learn-cyber.zip) |
-| [Did You Know?](recipes/did-you-know/README.md) | Read a sourced curiosity each day about planets, oceans and time. | [ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/did-you-know.zip) |
+| [Learn AI](recipes/learn-ai/README.md) | Explore AI through 220 sourced daily facts and worked examples. | [ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/learn-ai.zip) |
+| [Learn Cyber Security](recipes/learn-cyber/README.md) | Learn from 210 sourced daily security facts covering devices, accounts, privacy and incident response. | [ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/learn-cyber.zip) |
+| [Did You Know?](recipes/did-you-know/README.md) | Discover 210 sourced curiosities from across science and the natural world. | [ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/did-you-know.zip) |
 | [OpenAI News Desk](recipes/openai-news/README.md) | Follow dated headlines directly from the OpenAI newsroom. | [ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/openai-news.zip) |
 | [Anthropic News Desk](recipes/anthropic-news/README.md) | Follow announcements from Anthropic’s own newsroom. | [ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/anthropic-news.zip) |
 | [UK AISI Research Desk](recipes/aisi-news/README.md) | Follow research and publication headlines from the UK AI Security Institute. | [ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/aisi-news.zip) |
 | [METR Research Desk](recipes/metr-news/README.md) | Follow dated articles from METR about AI evaluation and research. | [ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/metr-news.zip) |
-| [One Safer Setting](recipes/safer-setting/README.md) | Try one small digital safety task each day. | [ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/safer-setting.zip) |
+| [One Safer Setting](recipes/safer-setting/README.md) | Try one of 208 sourced digital safety actions each day. | [ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/safer-setting.zip) |
 
 ## Repository layout
 

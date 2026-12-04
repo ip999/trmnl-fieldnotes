@@ -9,8 +9,8 @@ custom_fields:
   name: About this recipe
   field_type: author_bio
   description: 'Discover which articles drew readers to your Wikipedia edition on
-    its latest available complete UTC day. The ranking filters the main page and titles
-    containing a colon. Source: Wikimedia.'
+    its latest available complete UTC day. The ranking filters main pages and common
+    non-article namespaces. Source: Wikimedia.'
   learn_more_url: https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/reference/page-views.html
   github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/reading-room
 - keyname: edition

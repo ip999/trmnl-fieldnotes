@@ -31,7 +31,7 @@ async function run(input) {
   }
 }
 
-async function forecast(c) {
+async function forecast(c,count=1) {
   const {lat,lon,now,state}=c;
   const location=lat.toFixed(3)+','+lon.toFixed(3);
   let cache=state.forecast;
@@ -54,7 +54,9 @@ async function forecast(c) {
     }
   }
   c.nextState.forecast=cache;
-  return cache.hours.filter(h=>Date.parse(h[0])>+now-3600000).map(([at,temp,humidity,wind,cloud,rain])=>({at,temp,humidity,wind,cloud,rain}));
+  const hours=cache.hours.filter(h=>Date.parse(h[0])>+now-3600000).slice(0,count);
+  if(hours.length!==count || Date.parse(hours[0][0])>+now || hours.some((h,i)=>i>0 && Date.parse(h[0])-Date.parse(hours[i-1][0])!==3600000))throw Error('Incomplete forecast window');
+  return hours.map(([at,temp,humidity,wind,cloud,rain])=>({at,temp,humidity,wind,cloud,rain}));
 }
 // Approximate solar altitude, including longitude and the equation of time.
 function altitude(at,lat,lon) {
@@ -66,8 +68,8 @@ function altitude(at,lat,lon) {
 }
 
 async function observe(c) {
-  const h=(await forecast(c)).slice(0,8);
+  const h=await forecast(c,8);
   const dew=p=>{const a=Math.log(Math.max(1,p.humidity)/100)+17.625*p.temp/(243.04+p.temp);return 243.04*a/(17.625-a);};
   const peak=h.reduce((a,b)=>dew(a)>dew(b)?a:b), t=dew(peak);
-  return board(t>=18?'High':t>=13?'Moderate':'Low','Humidity-driven frizz outlook', [['Peak dew point',t.toFixed(1)+'°C'],['Relative humidity',peak.humidity+'%'],['Peak hour',c.time(peak.at)]],'Next 8 hours');
+  return board(t>=18?'High':t>=13?'Moderate':'Low','Dew-point estimate of frizz risk', [['Peak dew point',t.toFixed(1)+'°C'],['Relative humidity',peak.humidity+'%'],['Peak hour',c.time(peak.at)]],'Next 8 hours');
 }

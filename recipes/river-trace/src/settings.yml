@@ -17,3 +17,7 @@ custom_fields:
   name: EA level measure ID
   field_type: string
   default: 3400TH-level-stage-i-15_min-mASD
+- keyname: station_label
+  name: Gauge name on screen
+  field_type: string
+  optional: true
