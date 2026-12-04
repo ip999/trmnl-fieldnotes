@@ -8,9 +8,10 @@ custom_fields:
 - keyname: author_bio
   name: About this recipe
   field_type: author_bio
-  description: 'See the peak dew point in the next eight hours and when it arrives.
-    The low, moderate and high bands start at 13°C and 18°C for the latter two. Source:
-    MET Norway.'
+  description: 'See today’s dew-point estimate and the peak in each of three eight-hour
+    blocks. Choose a sensitivity that fits your experience. The standard moderate
+    and high bands begin at 13°C and 18°C. Sensitive lowers both thresholds by 3°C
+    and tolerant raises them by 3°C. Source: MET Norway.'
   learn_more_url: https://api.met.no/weatherapi/locationforecast/2.0/documentation
   github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/frizz-watch
 - keyname: latitude
@@ -27,3 +28,11 @@ custom_fields:
   min: -180
   max: 180
   step: 0.001
+- keyname: sensitivity
+  name: Personal sensitivity
+  field_type: select
+  default: standard
+  options:
+  - Sensitive
+  - Standard
+  - Tolerant

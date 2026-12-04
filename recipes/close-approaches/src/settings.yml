@@ -8,8 +8,9 @@ custom_fields:
 - keyname: author_bio
   name: About this recipe
   field_type: author_bio
-  description: 'Compare the nearest catalogued asteroid encounters within 0.05 astronomical
-    units over the next seven days. Distance uses average Earth–Moon separations and
-    encounter times use JPL dynamical time. Source: NASA/JPL CNEOS.'
+  description: 'See how close the nearest catalogued asteroid will pass in kilometres
+    and compare it with the average Earth–Moon distance. The list covers the next
+    seven days within 0.05 au. Rows use mean lunar distances (LD) and JPL dynamical
+    time (TDB). Source: NASA/JPL CNEOS.'
   learn_more_url: https://ssd-api.jpl.nasa.gov/doc/cad.html
   github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/close-approaches

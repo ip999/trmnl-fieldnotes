@@ -1,6 +1,6 @@
 # Frizz Watch
 
-See the peak dew point in the next eight hours and when it arrives. The low, moderate and high bands start at 13°C and 18°C for the latter two.
+See today’s dew-point estimate and the peak in each of three eight-hour blocks. Choose a sensitivity that fits your experience. The standard moderate and high bands begin at 13°C and 18°C. Sensitive lowers both thresholds by 3°C and tolerant raises them by 3°C.
 
 ![Full screen](screen.png)
 
@@ -10,6 +10,7 @@ Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/d
 
 - Latitude — default `51.5`
 - Longitude — default `-0.12`
+- Personal sensitivity — default `standard`
 
 ## Listing and data
 

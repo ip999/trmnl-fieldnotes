@@ -4,5 +4,13 @@ async function observe(c) {
   const items=r.selected.filter(e=>e.pages?.length).sort((a,b)=>a.year-b.year);
   const sample=[items[0],items[Math.floor(items.length/2)],items.at(-1)].filter((x,i,a)=>x&&a.indexOf(x)===i);
   const selected=sample[Math.floor(c.now.getUTCHours()/8)%sample.length];
-  return board(String(selected.year),selected.text.replace(/ \(pictured\)/gi,''),sample.map(e=>[String(e.year),e.pages[0].titles.normalized]),c.date(c.now));
+  const clean=e=>e.text.replace(/ \(pictured\)/gi,'').trim();
+  const link=e=>'https://en.wikipedia.org/wiki/'+encodeURIComponent(e.pages[0].titles.normalized.replaceAll(' ','_'));
+  const others=sample.filter(e=>e!==selected);
+  const result=board(String(selected.year),clean(selected),others.map(e=>{
+    const words=clean(e).split(/\s+/);return [String(e.year),words.slice(0,28).join(' ')+(words.length>28?'…':'')];
+  }),c.date(c.now));
+  result.rows.forEach((row,i)=>{row.url=link(others[i]);});
+  result.article_url=link(selected);
+  return result;
 }

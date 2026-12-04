@@ -1,6 +1,6 @@
 # UK AISI Research Desk
 
-Follow research and publication headlines from the UK AI Security Institute. The publication date and nearby entries put each release in context.
+Read the UK AI Security Institute’s latest research title and a short passage from the publisher when available. Scan the QR code on a full landscape screen or follow the linked headline in HTML to open the paper’s publication page.
 
 ![Full screen](screen.png)
 

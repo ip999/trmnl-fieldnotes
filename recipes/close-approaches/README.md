@@ -1,6 +1,6 @@
 # Close Approach Ledger
 
-Compare the nearest catalogued asteroid encounters within 0.05 astronomical units over the next seven days. Distance uses average Earth–Moon separations and encounter times use JPL dynamical time.
+See how close the nearest catalogued asteroid will pass in kilometres and compare it with the average Earth–Moon distance. The list covers the next seven days within 0.05 au. Rows use mean lunar distances (LD) and JPL dynamical time (TDB).
 
 ![Full screen](screen.png)
 

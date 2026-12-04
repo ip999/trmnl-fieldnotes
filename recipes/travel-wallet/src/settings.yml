@@ -8,11 +8,28 @@ custom_fields:
 - keyname: author_bio
   name: About this recipe
   field_type: author_bio
-  description: 'Translate a trip budget into three currencies using the latest published
-    reference rates. The effective date stays on screen through weekends and holidays.
-    Source: Frankfurter.'
+  description: 'See your trip budget in the destination currency and check what one,
+    ten or fifty home-currency units will buy. The rate date stays on screen through
+    weekends and holidays. The reference rate excludes exchange fees. Source: Frankfurter.'
   learn_more_url: https://frankfurter.dev/
   github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/travel-wallet
+- keyname: destination
+  name: Destination currency
+  field_type: select
+  optional: true
+  options:
+  - EUR
+  - USD
+  - GBP
+  - CAD
+  - CHF
+  - JPY
+  - AUD
+  - NZD
+  - SEK
+  - NOK
+  - PLN
+  - CZK
 - keyname: currency
   name: Home currency
   field_type: select

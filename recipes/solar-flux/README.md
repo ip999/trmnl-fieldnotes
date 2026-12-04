@@ -1,6 +1,6 @@
 # Solar X-ray Watch
 
-Compare the latest soft X-ray flux level with its six-hour peak. The letter and number express measured flux on the GOES flare scale, including background levels.
+Follow six hours of solar X-ray flux on a logarithmic chart. Each bar shows a fifteen-minute peak. The latest reading and peak use the GOES A–X scale, where each letter step is tenfold. Background emission also contributes to the readings.
 
 ![Full screen](screen.png)
 

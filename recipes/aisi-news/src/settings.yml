@@ -8,8 +8,9 @@ custom_fields:
 - keyname: author_bio
   name: About this recipe
   field_type: author_bio
-  description: 'Follow research and publication headlines from the UK AI Security
-    Institute. The publication date and nearby entries put each release in context.
+  description: 'Read the UK AI Security Institute’s latest research title and a short
+    passage from the publisher when available. Scan the QR code on a full landscape
+    screen or follow the linked headline in HTML to open the paper’s publication page.
     Source: UK AI Security Institute.'
   learn_more_url: https://www.aisi.gov.uk/research
   github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/aisi-news

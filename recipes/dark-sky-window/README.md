@@ -1,6 +1,6 @@
 # Dark Sky Window
 
-Pick the least cloudy hour when the Sun is at least twelve degrees below the horizon. Compare up to three observing times across the next day.
+Find the longest stretch of at least two hours below your cloud limit while the Sun stays at least 12° below the horizon at each hourly boundary. The Moon’s estimated altitude and illumination at the midpoint help you judge the viewing conditions.
 
 ![Full screen](screen.png)
 
@@ -10,6 +10,7 @@ Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/d
 
 - Latitude — default `51.5`
 - Longitude — default `-0.12`
+- Maximum hourly cloud cover (%) — default `35`
 
 ## Listing and data
 

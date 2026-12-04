@@ -1,0 +1,157 @@
+// Test decisions independently of the default screenshot fixtures.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const test = require('node:test');
+const vm = require('node:vm');
+
+function fixture(slug) {
+  return JSON.parse(fs.readFileSync('fixtures/' + slug + '.json'));
+}
+
+async function run(slug, {settings = {}, respond, at, state} = {}) {
+  const recorded = fixture(slug);
+  const now = at || recorded.date;
+  class Clock extends Date {
+    constructor(...args) { super(...(args.length ? args : [now])); }
+    static now() { return Date.parse(now); }
+  }
+  const requests = [];
+  async function fetch(url) {
+    requests.push(url);
+    const payload = respond ? await respond(url) : recorded.calls.find(call => call.url === url)?.payload;
+    if (payload == null) throw Error('No matching response');
+    return {ok: true, json: async () => structuredClone(payload), text: async () => payload};
+  }
+  const input = {trmnl: {state, user: {time_zone_iana: 'UTC'}, plugin_settings: {custom_fields_values: settings}}};
+  const code = fs.readFileSync('recipes/' + slug + '/src/transform.js', 'utf8');
+  const result = await vm.runInNewContext(code + '\nrun(input)', {input, fetch, Date: Clock, Intl, AbortSignal, URL});
+  return {result, requests};
+}
+
+const midnight = '2026-12-03T00:00:00Z';
+function forecast(cloud) {
+  return {forecast: {location: '51.500,-0.120', expires: Date.parse(midnight) + 86400000,
+    hours: Array.from({length: 24}, (_, i) => [
+      new Date(Date.parse(midnight) + i * 3600000).toISOString(), 15, 100, 1, cloud(i), 0
+    ])
+  }};
+}
+
+test('personal sensitivity changes the frizz estimate for the same dew point', async () => {
+  const base = {at: midnight, state: forecast(() => 0)};
+  const sensitive = await run('frizz-watch', {...base, settings: {sensitivity: 'Sensitive'}});
+  const tolerant = await run('frizz-watch', {...base, settings: {sensitivity: 'tolerant'}});
+  assert.equal(sensitive.result.value, 'High');
+  assert.equal(tolerant.result.value, 'Low');
+  assert.equal(new Set(sensitive.result.rows.map(r => r.label)).size, 3);
+});
+
+test('isolated hours do not qualify for dark sky, the window and Moon share a date', async () => {
+  const no = await run('dark-sky-window', {at: midnight, state: forecast(i => i % 2 ? 100 : 0)});
+  assert.equal(no.result.value, 'No 2-hour window');
+  const yes = await run('dark-sky-window', {at: midnight, state: forecast(i => i < 3 ? 5 : 100)});
+  assert.equal(yes.result.value, 'Now');
+  assert.match(yes.result.caption, /3h 0m until 03:00/);
+  assert.match(yes.result.rows[1].detail, /horizon/);
+  assert.match(yes.result.rows[2].detail, /^\d+%$/);
+});
+
+test('asteroid comparison uses kilometres and mean lunar distances', async () => {
+  const {result} = await run('close-approaches', {respond: () => ({count: '1', fields: ['des','dist','cd'],
+    data: [['Example','0.01','2026-Dec-04 22:00']]})});
+  assert.equal(result.value, '1,495,979 km');
+  assert.match(result.caption, /3.9 times the mean lunar distance/);
+});
+
+test('solar bins retain the peak, gaps and tenfold classes', async () => {
+  const records = [['06:15',1e-6],['06:16',1e-7],['06:17',1e-5],['12:00',1e-6]]
+    .map(([time, flux]) => ({time_tag: '2026-12-03T'+time+':00Z', energy:'0.1-0.8nm', satellite:18, flux}));
+  const {result} = await run('solar-flux', {at: '2026-12-03T14:00:00Z', respond: () => records});
+  assert.equal(result.value,'C1.0');
+  assert.equal(result.rows[0].detail,'M1.0');
+  assert.match(result.stamp,/Stale/);
+  assert.deepEqual(Array.from(result.bars.slice(0,3)),[45,65,0]);
+  assert.equal(result.bars[23],45);
+});
+
+test('grid comparison requires all seven comparable slots and survives an outage', async () => {
+  const calls = fixture('grid-mix').calls;
+  const current = {data: {from: calls[0].payload.data.from, generationmix: [{fuel:'wind',perc:40},{fuel:'imports',perc:60}]}};
+  const historical = calls[1].payload.data.map(r => ({...r, generationmix:[{fuel:'wind',perc:20}]}));
+  for (const [history, expected] of [[historical,/20.0 percentage points above/],[historical.slice(1),/unavailable/],[null,/unavailable/]]) {
+    const {result} = await run('grid-mix', {respond: url => url === calls[0].url ? current : history && {data: history}});
+    assert.equal(result.value,'40.0%');
+    assert.match(result.rows[0].detail,expected);
+    assert.equal(result.composition.find(g => g.name === 'Imports').value,60);
+  }
+});
+
+test('river ranges support singleton measures and stay on their own datum', async () => {
+  const id = '2642-level-stage-i-15_min-mASD';
+  const meta = {items:{stageScale:{typicalRangeLow:1,typicalRangeHigh:2},measures:{'@id':'http://ea/'+id,qualifier:'Stage'}}};
+  const respond = url => url.includes('/stations/') ? meta : {items:[{dateTime:midnight,value:2.2}]};
+  const named = await run('river-trace', {settings:{gauge:'worcester'},respond});
+  assert.match(named.result.caption,/Worcester.*Above usual range/);
+  assert.ok(named.requests.some(url => url.includes(id)));
+  const other = await run('river-trace', {settings:{measure:id.replace('mASD','mAOD')},respond});
+  assert.match(other.result.caption,/range unavailable/);
+  assert.equal(other.result.rows[2].detail,'metres above Ordnance Datum');
+});
+
+test('travel lead honours destination minor units and prevents same-currency lookups', async () => {
+  const yen = await run('travel-wallet', {settings:{budget:40,destination:'JPY'}, respond:()=>({rates:{JPY:180.125},date:'2026-12-03'})});
+  assert.equal(yen.result.value.replace(/\s/g,' '),'JPY 7,205');
+  const same = await run('travel-wallet',{settings:{destination:'GBP'}});
+  assert.equal(same.result.value,'Same currency');
+  assert.equal(same.requests.length,0);
+});
+
+test('air distinguishes tied components and selects the customer endpoint only with credentials', async () => {
+  const setup = await run('air-and-pollen',{settings:{access:'commercial'}});
+  assert.equal(setup.result.value,'Add customer key');
+  assert.equal(setup.requests.length,0);
+  const hourly = {time:['2026-12-03T12:00'],european_aqi:[31],european_aqi_pm10:[31],european_aqi_pm2_5:[31],grass_pollen:[0]};
+  const paid = await run('air-and-pollen',{settings:{access:'commercial',api_key:'fixture only'},respond:()=>({hourly})});
+  assert.match(paid.result.caption,/PM2\.5 \/ PM10/);
+  assert.equal(new URL(paid.requests[0]).hostname,'customer-air-quality-api.open-meteo.com');
+  assert.equal(new URL(paid.requests[0]).searchParams.get('apikey'),'fixture only');
+  assert.equal(paid.result.rows[0].detail,'0 grains/m³');
+  assert.equal(paid.result.rows[1].detail,'No coverage');
+});
+
+test('each anniversary rotates into the lead with its reference', async () => {
+  const seen = new Set();
+  for (const hour of ['00','08','16']) {
+    const {result} = await run('archive-day', {at:'2026-12-03T'+hour+':00:00Z'});
+    seen.add(result.article_url);
+    assert.equal(result.rows.length,2);
+    assert.ok(result.rows.every(r => r.detail.split(' ').length > 3 && r.url.startsWith('https://en.wikipedia.org/wiki/')));
+  }
+  assert.equal(seen.size,3);
+});
+
+test('Anthropic respects category, publication order and repetitive IPO notices', async () => {
+  const security = await run('anthropic-news',{settings:{news_category:'Security'}});
+  assert.match(security.result.caption,/Security/);
+  const none = await run('anthropic-news',{settings:{news_category:'unlisted'}});
+  assert.equal(none.result.value,'No recent headlines');
+  const {result} = await run('anthropic-news');
+  const names = [result.value,...result.rows.map(r => r.label)];
+  assert.equal(names.filter(title => /initial public offering|\bIPO\b/i.test(title)).length,1);
+});
+
+test('AISI keeps the original link and QR during article-page failure', async () => {
+  const [index] = fixture('aisi-news').calls;
+  const {result} = await run('aisi-news',{respond:url => url === index.url ? index.payload : null});
+  assert.match(result.article_url,/^https:\/\/www\.aisi\.gov\.uk\/research\//);
+  assert.match(result.qr,/^data:image\/gif;base64,/);
+  assert.match(result.caption,/Model Transparency/);
+  assert.notEqual((await run('aisi-news')).result.caption,result.caption);
+});
+
+test('METR gives priority to the publisher description and tolerates missing summaries', async () => {
+  const feed = text => '<rss><channel><item><title>Paper</title><pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate>'+text+'</item></channel></rss>';
+  const {result} = await run('metr-news',{respond:()=>feed('<description>A measured result.</description><content:encoded>Other text.</content:encoded>')});
+  assert.equal(result.caption,'A measured result.');
+  assert.match((await run('metr-news',{respond:()=>feed('')})).result.caption,/Published 2026-12-02/);
+});

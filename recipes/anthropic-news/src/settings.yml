@@ -8,8 +8,21 @@ custom_fields:
 - keyname: author_bio
   name: About this recipe
   field_type: author_bio
-  description: 'Follow announcements from Anthropic’s own newsroom. Entries are sorted
-    by their publication dates so a pinned feature does not displace newer news. Source:
+  description: 'Filter Anthropic’s newsroom by category and see the latest distinct
+    headlines in publication order. IPO notices for the same offering share one slot.
+    An empty category shows when the current index contains no matching story. Source:
     Anthropic.'
   learn_more_url: https://www.anthropic.com/news
   github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/anthropic-news
+- keyname: news_category
+  name: Newsroom category
+  field_type: select
+  default: all
+  options:
+  - All
+  - Announcements
+  - Partnerships
+  - Safeguards
+  - Security
+  - Product
+  - Policy

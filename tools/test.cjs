@@ -78,6 +78,12 @@ async function check({slug}) {
     const stress=await engine.parseAndRender(fs.readFileSync(dir+'/full.liquid','utf8'),{...data,value:longest});
     fs.writeFileSync(path.join(output,'long-headline.html'),stress);
   }
+  if(['aisi-news','metr-news'].includes(slug)){
+    const titles=[data.value,...data.rows.map(row=>row.label)];
+    const longest=titles.reduce((a,b)=>a.length>=b.length?a:b);
+    const html=await engine.parseAndRender(fs.readFileSync(dir+'/full.liquid','utf8'),{...data,value:longest});
+    fs.writeFileSync(path.join(output,slug+'-long-summary.html'),html);
+  }
   for(const layout of ['full','half_horizontal','half_vertical','quadrant']){
     const html=await engine.parseAndRender(fs.readFileSync(dir+'/'+layout+'.liquid','utf8'),data);
     fs.writeFileSync(path.join(output,slug+'-'+layout+'.html'),html);

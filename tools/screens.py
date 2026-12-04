@@ -38,14 +38,15 @@ def main():
                     if (layout,w,h)==('full',800,480):
                         page.screenshot(path=str(ROOT/'recipes'/slug/'screen.png'))
                     checked+=1
-        page.set_content('<style>html,body{width:100%;height:100%;margin:0}</style>'+(ROOT/'.renders/long-headline.html').read_text())
-        for w,h in [(800,480),(385,225),(225,385)]:
-            page.set_viewport_size(dict(width=w,height=h))
-            bounds=page.evaluate('''() => {
-                const rect=s=>document.querySelector(s).getBoundingClientRect();
-                return Math.max(rect('.fn-main').top-rect('.fn-value').top,rect('.fn-caption').bottom-rect('.fn-main').bottom);
-            }''')
-            if bounds>2:errors.append(('long-headline',w,h,round(bounds,1)))
+        for example in ['long-headline','aisi-news-long-summary','metr-news-long-summary']:
+            page.set_content('<style>*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0}</style>'+(ROOT/'.renders'/f'{example}.html').read_text())
+            for w,h in [(800,480),(480,398),(385,225),(225,385)]:
+                page.set_viewport_size(dict(width=w,height=h))
+                bounds=page.evaluate("""() => {
+                    const rect=s=>document.querySelector(s).getBoundingClientRect();
+                    return Math.max(rect('.fn-main').top-rect('.fn-value').top,rect('.fn-caption').bottom-rect('.fn-main').bottom);
+                }""")
+                if bounds>2:errors.append((example,w,h,round(bounds,1)))
         for case in json.loads((ROOT/'.renders/cards.json').read_text()):
             for w,h in [(225,385),(385,225)]:
                 page.set_viewport_size(dict(width=w,height=h))

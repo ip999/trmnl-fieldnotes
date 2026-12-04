@@ -8,9 +8,10 @@ custom_fields:
 - keyname: author_bio
   name: About this recipe
   field_type: author_bio
-  description: 'Read the European AQI band beside grass, birch and alder concentrations.
-    Pollen coverage varies by region. Missing forecasts are marked separately from
-    zero counts. Source: Open-Meteo · CAMS ENSEMBLE.'
+  description: 'See which available pollutant scores highest on the European AQI alongside
+    grass, birch and alder pollen. Coverage varies by location. For commercial use,
+    choose Commercial customer and supply an Open-Meteo key with Air Quality access.
+    Keyless access is for personal non-commercial use. Source: Open-Meteo · CAMS ENSEMBLE.'
   learn_more_url: https://open-meteo.com/en/docs/air-quality-api
   github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/air-and-pollen
 - keyname: latitude
@@ -27,6 +28,13 @@ custom_fields:
   min: -180
   max: 180
   step: 0.001
+- keyname: access
+  name: Provider access
+  field_type: select
+  default: personal
+  options:
+  - Personal non-commercial: personal
+  - Commercial customer: commercial
 - keyname: api_key
   name: Commercial Open-Meteo key
   field_type: password

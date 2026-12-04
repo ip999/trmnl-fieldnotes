@@ -8,8 +8,9 @@ custom_fields:
 - keyname: author_bio
   name: About this recipe
   field_type: author_bio
-  description: 'Visit three eras from the English Wikipedia selected anniversaries
-    for today. The feature rotates every eight UTC hours among the earliest, middle
-    and latest entries. Source: Wikipedia · CC BY-SA.'
+  description: 'Read what happened on this date across three eras, with a linked Wikipedia
+    reference for each event. The feature rotates every eight UTC hours among the
+    earliest, middle and latest selected anniversaries. Smaller slots prioritise the
+    featured event. Source: Wikipedia · CC BY-SA.'
   learn_more_url: https://en.wikipedia.org/wiki/Wikipedia:Selected_anniversaries
   github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/archive-day

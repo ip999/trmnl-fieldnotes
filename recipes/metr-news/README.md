@@ -1,6 +1,6 @@
 # METR Research Desk
 
-Follow dated articles from METR about AI evaluation and research. See the leading publication and the next entries from the institute’s official feed.
+Read the latest METR article with a short passage from its official feed when available. The publication date and related feed headlines put the excerpt in context.
 
 ![Full screen](screen.png)
 

@@ -1,4 +1,9 @@
 <style>
+@container (max-width:600px) and (max-height:450px) {
+  .fn-aisi-news .fn-row:nth-child(n+3) { display:none }
+}
+</style>
+<style>
 .fn-aisi-news.quadrant {box-sizing:border-box;width:100%;height:100%;min-height:0;container-type:size;background:white;color:black;font-family:Arial,sans-serif;}
 .fn-aisi-news .fn-page {height:100%;box-sizing:border-box;padding:4cqh 4cqw;display:flex;flex-direction:column;gap:2.4cqh;overflow:hidden;text-align:left;}
 .fn-aisi-news .fn-head,.fn-aisi-news .fn-source {font-size:clamp(13px,3.7cqh,26px);font-weight:700;line-height:1.12;}
@@ -41,6 +46,16 @@
 </svg>
 UK AISI Research Desk</header>
 <div class="fn-main"><div class="fn-value{% if value.size > 15 %} fn-long{% endif %}{% if value.size > 95 %} fn-extra-long{% endif %}">{% if article_url %}<a href="{{ article_url | escape }}" style="color:inherit;text-decoration:none">{{ value | escape }}</a>{% else %}{{ value | default: "Awaiting data" | escape }}{% endif %}</div>
+{% if qr %}
+<style>
+.fn-aisi-news .fn-paper { display:none }
+@container (min-width:600px) and (min-height:380px) {
+  .fn-aisi-news .fn-main { position:relative; padding-right:155px }
+  .fn-aisi-news .fn-paper { display:block; position:absolute; right:0; top:50%; transform:translateY(-50%); width:auto; max-width:145px; image-rendering:pixelated }
+}
+</style>
+<img class="fn-paper" src="{{ qr | escape }}" alt="Scan to read the AISI paper">
+{% endif %}
 <div class="fn-caption">{{ caption | escape }}</div></div>
 <div class="fn-list">{% for row in rows limit:3 %}<div class="fn-row"><span>{{ row.label | escape }}</span><b>{{ row.detail | escape }}</b></div>{% endfor %}</div>
 <footer class="fn-source"><span>UK AI Security Institute</span><span>{{ stamp | escape }}</span></footer>

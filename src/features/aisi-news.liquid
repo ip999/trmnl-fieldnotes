@@ -1,0 +1,10 @@
+{% if qr %}
+<style>
+.fn-aisi-news .fn-paper { display:none }
+@container (min-width:600px) and (min-height:380px) {
+  .fn-aisi-news .fn-main { position:relative; padding-right:155px }
+  .fn-aisi-news .fn-paper { display:block; position:absolute; right:0; top:50%; transform:translateY(-50%); width:auto; max-width:145px; image-rendering:pixelated }
+}
+</style>
+<img class="fn-paper" src="{{ qr | escape }}" alt="Scan to read the AISI paper">
+{% endif %}

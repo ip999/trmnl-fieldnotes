@@ -47,6 +47,14 @@
 Solar X-ray Watch</header>
 <div class="fn-main"><div class="fn-value{% if value.size > 15 %} fn-long{% endif %}{% if value.size > 95 %} fn-extra-long{% endif %}">{{ value | default: "Awaiting data" | escape }}</div>
 <div class="fn-caption">{{ caption | escape }}</div></div>
+{% if bars %}
+<figure style="margin:0" aria-label="Six hours of peak X-ray flux in fifteen-minute bins">
+  <div style="height:11cqh;display:flex;align-items:end;gap:1px;border-bottom:1px solid">
+    {% for height in bars %}<i style="flex:1;background:black;height:{{ height }}%"></i>{% endfor %}
+  </div>
+  <figcaption style="font:clamp(12px,3cqh,19px) Arial">6 hours ago → latest · log scale · gaps indicate missing samples</figcaption>
+</figure>
+{% endif %}
 <div class="fn-list">{% for row in rows limit:3 %}<div class="fn-row"><span>{{ row.label | escape }}</span><b>{{ row.detail | escape }}</b></div>{% endfor %}</div>
 <footer class="fn-source"><span>NOAA SWPC</span><span>{{ stamp | escape }}</span></footer>
 </div></div>

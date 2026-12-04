@@ -1,6 +1,6 @@
 # Travel Wallet
 
-Translate a trip budget into three currencies using the latest published reference rates. The effective date stays on screen through weekends and holidays.
+See your trip budget in the destination currency and check what one, ten or fifty home-currency units will buy. The rate date stays on screen through weekends and holidays. The reference rate excludes exchange fees.
 
 ![Full screen](screen.png)
 
@@ -8,6 +8,7 @@ Translate a trip budget into three currencies using the latest published referen
 
 Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/travel-wallet.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
+- Destination currency — optional
 - Home currency — default `gbp`
 - Trip budget — default `100`
 

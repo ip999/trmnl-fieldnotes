@@ -1,0 +1,8 @@
+{% if composition %}
+<figure style="margin:0" aria-label="Electricity share by source">
+  <div style="display:flex;height:4cqh;border:1px solid">
+    {% for part in composition %}{% if part.value > 0 %}<i style="flex:{{ part.value }};background:{{ part.shade }};box-shadow:inset 1px 0 white"></i>{% endif %}{% endfor %}
+  </div>
+  <figcaption style="font:clamp(12px,3cqh,19px) Arial">Renewables · Fossil · Nuclear · Imports · Other</figcaption>
+</figure>
+{% endif %}

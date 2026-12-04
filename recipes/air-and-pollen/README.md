@@ -1,6 +1,6 @@
 # Air and Pollen Ledger
 
-Read the European AQI band beside grass, birch and alder concentrations. Pollen coverage varies by region. Missing forecasts are marked separately from zero counts.
+See which available pollutant scores highest on the European AQI alongside grass, birch and alder pollen. Coverage varies by location. For commercial use, choose Commercial customer and supply an Open-Meteo key with Air Quality access. Keyless access is for personal non-commercial use.
 
 ![Full screen](screen.png)
 
@@ -10,6 +10,7 @@ Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/d
 
 - Latitude — default `51.5`
 - Longitude — default `-0.12`
+- Provider access — default `personal`
 - Commercial Open-Meteo key — optional
 
 ## Listing and data

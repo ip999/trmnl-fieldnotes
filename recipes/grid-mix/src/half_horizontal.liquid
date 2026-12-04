@@ -39,6 +39,14 @@
 Power on the Grid</header>
 <div class="fn-main"><div class="fn-value{% if value.size > 15 %} fn-long{% endif %}{% if value.size > 95 %} fn-extra-long{% endif %}">{{ value | default: "Awaiting data" | escape }}</div>
 <div class="fn-caption">{{ caption | escape }}</div></div>
+{% if composition %}
+<figure style="margin:0" aria-label="Electricity share by source">
+  <div style="display:flex;height:4cqh;border:1px solid">
+    {% for part in composition %}{% if part.value > 0 %}<i style="flex:{{ part.value }};background:{{ part.shade }};box-shadow:inset 1px 0 white"></i>{% endif %}{% endfor %}
+  </div>
+  <figcaption style="font:clamp(12px,3cqh,19px) Arial">Renewables · Fossil · Nuclear · Imports · Other</figcaption>
+</figure>
+{% endif %}
 <div class="fn-list">{% for row in rows limit:3 %}<div class="fn-row"><span>{{ row.label | escape }}</span><b>{{ row.detail | escape }}</b></div>{% endfor %}</div>
 <footer class="fn-source"><span>NESO</span><span>{{ stamp | escape }}</span></footer>
 </div></div>

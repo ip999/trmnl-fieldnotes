@@ -1,6 +1,6 @@
 # Anthropic News Desk
 
-Follow announcements from Anthropic’s own newsroom. Entries are sorted by their publication dates so a pinned feature does not displace newer news.
+Filter Anthropic’s newsroom by category and see the latest distinct headlines in publication order. IPO notices for the same offering share one slot. An empty category shows when the current index contains no matching story.
 
 ![Full screen](screen.png)
 
@@ -8,7 +8,7 @@ Follow announcements from Anthropic’s own newsroom. Entries are sorted by thei
 
 Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/anthropic-news.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
-Runs immediately with the built-in settings.
+- Newsroom category — default `all`
 
 ## Listing and data
 

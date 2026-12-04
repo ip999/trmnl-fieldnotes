@@ -1,6 +1,6 @@
 # Power on the Grid
 
-See what is supplying Great Britain now. The renewable share combines wind, solar, hydro and biomass. Three ranked fuel shares give the headline context.
+See Great Britain’s electricity mix and how the renewable share compares with the same UTC half-hour on the previous seven days. Renewables include wind, solar, hydro and biomass. Imports have their own share because their fuel mix is unknown.
 
 ![Full screen](screen.png)
 

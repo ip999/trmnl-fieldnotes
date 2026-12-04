@@ -8,13 +8,24 @@ custom_fields:
 - keyname: author_bio
   name: About this recipe
   field_type: author_bio
-  description: 'Follow one English river-level measure. Compare the latest reading
-    with up to four earlier readings on the same gauge and datum. This display reports
-    observations only. Source: Environment Agency.'
+  description: 'Choose a named English river gauge or enter an Environment Agency
+    level measure. Compare the latest observation with its recent change and the usual
+    range published for the matching stage datum, where available. The range describes
+    local observations and supplies no flood warning. Source: Environment Agency.'
   learn_more_url: https://environment.data.gov.uk/flood-monitoring/doc/reference
   github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/river-trace
+- keyname: gauge
+  name: Gauge
+  field_type: select
+  default: custom
+  options:
+  - Use measure ID: custom
+  - Kingston on Thames: kingston
+  - Worcester on Severn: worcester
+  - Welsh Bridge, Shrewsbury: shrewsbury
+  - Gloucester on Severn: gloucester
 - keyname: measure
-  name: EA level measure ID
+  name: Custom EA level measure ID
   field_type: string
   default: 3400TH-level-stage-i-15_min-mASD
 - keyname: station_label

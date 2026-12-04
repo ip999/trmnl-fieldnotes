@@ -19,14 +19,17 @@ def fields(slug):
     loc = [field('latitude','Latitude',51.5,'number',min=-90,max=90,step=0.001),field('longitude','Longitude',-0.12,'number',min=-180,max=180,step=0.001)]
     result = loc if slug in WEATHER | {'air-and-pollen','daylight-ledger'} else []
     extra = {
+        'frizz-watch':[field('sensitivity','Personal sensitivity','standard','select',options=['Sensitive','Standard','Tolerant'])],
+        'dark-sky-window':[field('cloud_limit','Maximum hourly cloud cover (%)',35,'number',min=0,max=100)],
+        'anthropic-news':[field('news_category','Newsroom category','all','select',options=['All','Announcements','Partnerships','Safeguards','Security','Product','Policy'])],
         'weather-verdict':[field('focus','Lead question','umbrella','select',options=['Umbrella','Laundry','Layers','Jog'])],
         'garden-chill':[field('threshold','Cover plants at or below (°C)',3,'number',min=-20,max=30)],
-        'travel-wallet':[field('currency','Home currency','gbp','select',options=['GBP','USD','EUR','CAD']),field('budget','Trip budget',100,'number',min=1,max=1000000)],
+        'travel-wallet':[dict(keyname='destination',name='Destination currency',field_type='select',optional=True,options=['EUR','USD','GBP','CAD','CHF','JPY','AUD','NZD','SEK','NOK','PLN','CZK']),field('currency','Home currency','gbp','select',options=['GBP','USD','EUR','CAD']),field('budget','Trip budget',100,'number',min=1,max=1000000)],
         'holiday-bridge':[field('region','UK division','england-and-wales','select',options=[{'England and Wales':'england-and-wales'},{'Scotland':'scotland'},{'Northern Ireland':'northern-ireland'}])],
         'reading-room':[field('edition','Wikipedia edition','en','select',options=[{'English':'en'},{'Deutsch':'de'},{'Français':'fr'},{'Español':'es'}])],
-        'river-trace':[field('measure','EA level measure ID','3400TH-level-stage-i-15_min-mASD')],
+        'river-trace':[field('gauge','Gauge','custom','select',options=[{'Use measure ID':'custom'},{'Kingston on Thames':'kingston'},{'Worcester on Severn':'worcester'},{'Welsh Bridge, Shrewsbury':'shrewsbury'},{'Gloucester on Severn':'gloucester'}]),field('measure','Custom EA level measure ID','3400TH-level-stage-i-15_min-mASD')],
         'rain-ledger':[field('measure','EA quarter-hour rainfall measure ID','E7050-rainfall-tipping_bucket_raingauge-t-15_min-mm')],
-        'air-and-pollen':[dict(keyname='api_key',name='Commercial Open-Meteo key',field_type='password',optional=True,description='Free endpoint for non-commercial use. For commercial use enter an entitled <a href="https://open-meteo.com/en/pricing">customer key</a>.')],
+        'air-and-pollen':[field('access','Provider access','personal','select',options=[{'Personal non-commercial':'personal'},{'Commercial customer':'commercial'}]),dict(keyname='api_key',name='Commercial Open-Meteo key',field_type='password',optional=True,description='Free endpoint for non-commercial use. For commercial use enter an entitled <a href="https://open-meteo.com/en/pricing">customer key</a>.')],
         'tide-turn':[field('station','NOAA tide station ID','8518750',description='Choose a seven-digit station with high/low predictions from <a href="https://tidesandcurrents.noaa.gov/">NOAA</a>.')],
         'bird-notebook':[field('region','eBird region code','GB-ENG'),dict(keyname='api_key',name='Personal eBird key',field_type='password',description='Request a key from <a href="https://ebird.org/api/keygen">eBird</a>.')],
     }
@@ -87,6 +90,14 @@ def build():
         else:
             logic=SRC/'observers'/f'{slug}.js'
         code=[SRC/'common.js']+([SRC/'weather.js'] if slug in WEATHER else [])+[logic]
+        if slug in {'dark-sky-window','aisi-news'}:
+            package, script, symbol = ('suncalc','suncalc.js','SunCalc') if slug=='dark-sky-window' else ('qrcode-generator','qrcode.js','qrcode')
+            directory=ROOT/'node_modules'/package
+            license_file=directory/'LICENSE'
+            if not license_file.exists():
+                license_file=SRC/'licenses'/f'{package}.txt'
+            notice='/*\n'+license_file.read_text()+'\n*/\n'
+            extra+=notice+f'const {symbol} = (() => {{ const module = {{exports: {{}}}}; const exports=module.exports;\n'+(directory/script).read_text()+'\nreturn module.exports; })();\n'
         transform=extra+'\n'.join(p.read_text() for p in code)
         if len(transform.encode()) >= 100_000:
             raise ValueError(f'{slug} exceeds the TRMNL file-size limit')
@@ -98,10 +109,18 @@ def build():
             template=(SRC/'screen.liquid').read_text()
             if deck.exists():
                 template=template.replace('<header class="fn-head">__TITLE__</header>', '<header class="fn-head">__TITLE__ · {{ topic | escape }}</header>').replace('__CREDIT__</span>', '{% if link %}<a href="{{ link | escape }}">{{ source | escape }}</a>{% else %}{{ source | default: "__CREDIT__" | escape }}{% endif %}</span>')
-            if slug in FEEDS:
+            if slug=='archive-day':
+                template=template.replace('{{ row.detail | escape }}','<a href="{{ row.url | escape }}">{{ row.detail | escape }}</a>')
+            if slug in FEEDS or slug=='archive-day':
                 template=template.replace('{{ value | default: "Awaiting data" | escape }}','{% if article_url %}<a href="{{ article_url | escape }}" style="color:inherit;text-decoration:none">{{ value | escape }}</a>{% else %}{{ value | default: "Awaiting data" | escape }}{% endif %}')
             if slug in FEEDS or deck.exists():
                 template=template.replace('<div class="fn-page">','<div class="fn-page fn-editorial">')
+            if slug in {'aisi-news','metr-news'}:
+                template=(SRC/'features/research-summary.liquid').read_text()+template
+            if (SRC/'features'/f'{slug}.liquid').exists():
+                feature=(SRC/'features'/f'{slug}.liquid').read_text()
+                anchor='<div class="fn-caption">' if slug=='aisi-news' else '<div class="fn-list">'
+                template=template.replace(anchor,feature+anchor)
             for key,val in dict(SLUG=slug,VIEW=layout,TITLE=title,CREDIT=credit).items():
                 template=template.replace('__'+key+'__',val)
             template=template.replace('<header class="fn-head">','<header class="fn-head">'+glyph)

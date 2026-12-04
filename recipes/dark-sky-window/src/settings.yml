@@ -8,9 +8,10 @@ custom_fields:
 - keyname: author_bio
   name: About this recipe
   field_type: author_bio
-  description: 'Pick the least cloudy hour when the Sun is at least twelve degrees
-    below the horizon. Compare up to three observing times across the next day. Source:
-    MET Norway.'
+  description: 'Find the longest stretch of at least two hours below your cloud limit
+    while the Sun stays at least 12° below the horizon at each hourly boundary. The
+    Moon’s estimated altitude and illumination at the midpoint help you judge the
+    viewing conditions. Source: MET Norway.'
   learn_more_url: https://api.met.no/weatherapi/locationforecast/2.0/documentation
   github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/dark-sky-window
 - keyname: latitude
@@ -27,3 +28,9 @@ custom_fields:
   min: -180
   max: 180
   step: 0.001
+- keyname: cloud_limit
+  name: Maximum hourly cloud cover (%)
+  field_type: number
+  default: '35'
+  min: 0
+  max: 100

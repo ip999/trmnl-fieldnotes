@@ -1,6 +1,6 @@
 # Three Eras Today
 
-Visit three eras from the English Wikipedia selected anniversaries for today. The feature rotates every eight UTC hours among the earliest, middle and latest entries.
+Read what happened on this date across three eras, with a linked Wikipedia reference for each event. The feature rotates every eight UTC hours among the earliest, middle and latest selected anniversaries. Smaller slots prioritise the featured event.
 
 ![Full screen](screen.png)
 
