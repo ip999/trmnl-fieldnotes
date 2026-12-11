@@ -1,0 +1,8 @@
+{% template fact_card %}
+<div class="layout layout--col layout--left gap--medium">
+  <span class="{{ title_size }} text--bold" style="max-width: 100%; overflow-wrap: anywhere">{{ headline | escape }}</span>
+  <span class="{{ body_size }}">{{ explanation | escape }}</span>
+  <span class="{{ source_size }}">{{ subject | escape }} · <a style="color: inherit" href="{{ url | escape }}">{{ credit | escape }}</a></span>
+</div>
+<div class="title_bar"><span class="title">Learn AI</span><span class="instance">{{ card_number | split: ' · ' | last | escape }}</span></div>
+{% endtemplate %}
