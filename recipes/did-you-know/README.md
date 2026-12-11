@@ -1,6 +1,6 @@
 # Did You Know?
 
-Discover 210 sourced curiosities from across science and the natural world. Each daily card pairs a fact with the explanation behind it.
+Each day, your TRMNL picks one of 210 facts about science, history and the natural world. Every card has a short explanation and a source. Shuffle the deck or read it in order.
 
 ![Full screen](screen.png)
 
@@ -9,7 +9,7 @@ Discover 210 sourced curiosities from across science and the natural world. Each
 Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/did-you-know.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
 - Card order — default `shuffle`
-- Starting offset in published order — default `0`
+- Skip cards in published order — default `0`
 
 ## Listing and data
 

@@ -18,7 +18,7 @@ function positionAt(dayIndex, state) {
   if (order === 'published') return (dayIndex + opening) % size;
   const cycle = Math.floor(dayIndex / size);
   const cards = permutation(size, seed, cycle);
-  if (!cycle && opening >= 0) {
+  if (!cycle && opening >= 0 && opening < size) {
     const i = cards.indexOf(opening);
     [cards[0], cards[i]] = [cards[i], cards[0]];
   }
@@ -44,10 +44,16 @@ function previousPosition(elapsed, state, offset) {
 }
 
 async function observe(c) {
-  const local = new Intl.DateTimeFormat('en-CA',{
-    timeZone:c.zone, year:'numeric', month:'2-digit', day:'2-digit'
-  }).format(c.now);
-  const today = Math.floor(Date.parse(local+'T00:00:00Z') / day);
+  let today;
+  try {
+    const parts = new Intl.DateTimeFormat('en', {
+      timeZone: c.zone, year: 'numeric', month: 'numeric', day: 'numeric'
+    }).formatToParts(c.now);
+    const calendar = Object.fromEntries(parts.map(part => [part.type, part.value]));
+    today = Math.floor(Date.UTC(+calendar.year, +calendar.month - 1, +calendar.day) / day);
+  } catch {
+    today = Math.floor(c.now.getTime() / day);
+  }
   const size = DECK.length;
   const order = c.settings.order === 'published' ? 'published' : 'shuffle';
   const inputOffset = Number(c.settings.offset);
@@ -57,9 +63,9 @@ async function observe(c) {
 
   if (prior.size !== size || prior.order !== order || (order === 'published' && prior.offset !== offset)) {
     let opening = order === 'published' ? offset : -1;
-    if (prior.order && (prior.size !== size || prior.order !== order)) {
+    if (order === 'shuffle' && prior.order && (prior.size !== size || prior.order !== order)) {
       opening = positionAt(Math.max(0,today-prior.start),prior);
-    } else if (!prior.order && Number.isInteger(prior.first)) {
+    } else if (order === 'shuffle' && !prior.order && Number.isInteger(prior.first)) {
       opening = previousPosition(Math.max(0,today-prior.first),prior,offset);
     }
     const seed = Number.isInteger(prior.seed) ? prior.seed : Math.floor(Math.random()*4294967296);

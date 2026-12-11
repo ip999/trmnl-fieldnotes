@@ -1,0 +1,33 @@
+name: Meteor Shower Watch
+strategy: static
+static_data: '{}'
+refresh_interval: 60
+no_screen_padding: 'yes'
+dark_mode: 'no'
+custom_fields:
+- keyname: author_bio
+  name: About this recipe
+  field_type: author_bio
+  description: 'Find a dark hour near the next meteor shower peak, when its radiant
+    is above your horizon. The Moon’s height and brightness help choose the hour.
+    Enter your observing coordinates or try the London example. Covers 12 selected
+    peaks from December 2026 through December 2027. Check the local cloud forecast
+    before heading out. Source: IMO · AMS.'
+  learn_more_url: https://www.imo.net/files/data/calendar/cal2027.pdf
+  github_url: https://github.com/ip999/trmnl-fieldnotes
+  category: nature,environment
+- keyname: latitude
+  name: Latitude
+  field_type: number
+  default: '51.5'
+  min: -90
+  max: 90
+  step: 0.001
+- keyname: longitude
+  name: Longitude
+  field_type: number
+  default: '-0.12'
+  min: -180
+  max: 180
+  step: 0.001
+description: A dark hour for the next shower

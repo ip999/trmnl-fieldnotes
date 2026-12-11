@@ -1,6 +1,6 @@
 # Dark Sky Window
 
-Find the longest stretch of at least two hours below your cloud limit while the Sun stays at least 12° below the horizon at each hourly boundary. The Moon’s estimated altitude and illumination at the midpoint help you judge the viewing conditions.
+Look for a stretch of at least two dark hours in the next 24. Set how much cloud you’ll tolerate. If the MET Norway forecast has a window, the screen shows the longest one, along with the Moon’s height and how much of its face is lit.
 
 ![Full screen](screen.png)
 

@@ -1,14 +1,16 @@
 const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
-const {Liquid} = require('liquidjs');
+const {recipeEngine} = require('./liquid.cjs');
 
-const engine = new Liquid();
 const base = Date.parse('2026-12-01T00:00:00Z');
 const day = 86400000;
 
 async function exercise(slug) {
-  const cards = fs.readFileSync('src/decks/' + slug + '.tsv','utf8').trimEnd().split('\n').map(row=>row.split('\t'));
+  const cards = fs.readFileSync('src/decks/' + slug + '.tsv','utf8').trimEnd().split(/\r?\n/).map(row=>row.split('\t'));
+  const dir = 'recipes/'+slug+'/src';
+  const engine = recipeEngine(dir);
+  const shared = fs.existsSync(dir+'/shared.liquid');
   const code = fs.readFileSync('recipes/'+slug+'/src/transform.js','utf8');
   const markup = fs.readFileSync('recipes/'+slug+'/src/quadrant.liquid','utf8');
   const size = cards.length;
@@ -42,7 +44,19 @@ async function exercise(slug) {
     assert.ok(card.stamp.endsWith((i+1)+' / '+size));
     assert.ok(!card.value.endsWith('?'),slug+' '+card.value);
     cycles[Math.floor(d/size)].push(i);
-    if(d<size) cases.push({slug,offset:i,html:await engine.parseAndRender(markup,card)});
+    if(d<size) {
+      const html = await engine.parseAndRender(markup,card);
+      const example = {slug,offset:i,html};
+      if(shared) {
+        example.layouts = {quadrant:html};
+        for(const layout of ['full','half_horizontal','half_vertical']){
+          example.layouts[layout] = await engine.parseAndRender(fs.readFileSync(dir+'/'+layout+'.liquid','utf8'),card);
+        }
+        const explanation=await engine.parseAndRender('{{ caption | escape }}',card);
+        for(const rendered of Object.values(example.layouts)) assert.ok(rendered.includes(explanation),card.value);
+      }
+      cases.push(example);
+    }
   }
   for(const cycle of cycles) assert.equal(new Set(cycle).size,size);
   assert.notDeepEqual(cycles[0],cycles[1]);
@@ -72,6 +86,14 @@ async function exercise(slug) {
     assert.equal(before.caption,spaced.caption);
   }
   const ordered=await get(0,{}, {order:'published',offset:size-1});
+  if(shared) {
+    const orderedSwitch=await get(0,initial.trmnl_state,{order:'published',offset:9});
+    assert.equal(orderedSwitch.value,cards[9][1]);
+    const retiredLastCard = {...initial.trmnl_state, size:size+1, order:'published', offset:size, opening:size};
+    const migrated=await get(0,retiredLastCard,{order:'shuffle'});
+    assert.ok(cards.some(card=>card[1]===migrated.value),'A removed opening card must resolve to a current card');
+    assert.equal(migrated.trmnl_state.size,size);
+  }
   assert.equal(ordered.value,cards.at(-1)[1]);
   assert.equal((await get(1,ordered.trmnl_state,{order:'published',offset:size-1})).value,cards[0][1]);
   const switched=await get(0,ordered.trmnl_state,{order:'shuffle'});

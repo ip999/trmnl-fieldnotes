@@ -2,16 +2,18 @@ name: Learn AI
 strategy: static
 static_data: '{}'
 refresh_interval: 60
-no_screen_padding: 'yes'
+no_screen_padding: 'no'
 dark_mode: 'no'
 custom_fields:
 - keyname: author_bio
   name: About this recipe
   field_type: author_bio
-  description: 'Explore AI through 220 sourced daily facts and worked examples. Each
-    card explains one idea in a single glance. Source: Fieldnotes · sources per card.'
-  learn_more_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/learn-ai
+  description: How can a model be 99% accurate and miss every fault? That’s one of
+    220 cards in Learn AI. Each day brings a short explanation and a source. Shuffle
+    the deck or start at card one and work through it in order.
+  learn_more_url: https://github.com/ip999/trmnl-fieldnotes/blob/main/recipes/learn-ai/CARDS.md
   github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/learn-ai
+  category: education,programming
 - keyname: order
   name: Card order
   field_type: select
@@ -20,8 +22,13 @@ custom_fields:
   - Shuffled: shuffle
   - Published order: published
 - keyname: offset
-  name: Starting offset in published order
+  name: Skip cards in published order
   field_type: number
   default: '0'
   min: 0
   max: 219
+  help_text: Leave at 0 to start with card 1. Set to 9 to start with card 10. Shuffled
+    decks ignore this setting.
+description: An AI idea a day
+serverless_language: node
+framework_version: 3.4.7

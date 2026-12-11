@@ -1,6 +1,6 @@
 # Should I Head Out?
 
-Choose a lead question for the next six hours. Check the umbrella, laundry, layers and jogging verdicts together before stepping outside.
+Pick the question you ask before you leave home. Will you need an umbrella or an extra layer? Is there a mild hour for a run, or a dry stretch to hang the washing out? The answers use the next six hours of the MET Norway forecast for your chosen location.
 
 ![Full screen](screen.png)
 

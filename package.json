@@ -4,7 +4,7 @@
   "description": "Standalone TRMNL Fieldnotes recipes",
   "scripts": {
     "build": "python3 tools/build.py",
-    "test": "node tools/test.cjs && node tools/edge-tests.cjs && node --test tools/rework-tests.cjs && node tools/cards-test.cjs && python3 tools/screens.py",
+    "test": "node tools/test.cjs && node tools/edge-tests.cjs && node --test tools/rework-tests.cjs tools/birthdays-test.cjs tools/meteor-test.cjs && node tools/cards-test.cjs && python3 tools/screens.py",
     "test:framework": "python3 tools/framework-check.py"
   },
   "keywords": [],

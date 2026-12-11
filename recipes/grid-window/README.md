@@ -1,6 +1,6 @@
 # The Cleaner Hour
 
-Find the lowest-carbon continuous hour in Great Britain’s next day of half-hour forecasts. Compare it with the next available full hour before scheduling an appliance.
+When should you run the washing machine? See the start time for the lowest-carbon hour in the next 24 hours and how much waiting could save. Uses the Great Britain electricity forecast from NESO.
 
 ![Full screen](screen.png)
 

@@ -7,6 +7,27 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT/'src'
 LAYOUTS = ['full', 'half_horizontal', 'half_vertical', 'quadrant']
 WEATHER = {'weather-verdict','frizz-watch','garden-chill','dark-sky-window','aurora-watch'}
+# Views tested on both OG and X with the shortest and longest cards.
+CARD_VIEWS = {
+    'full': ('text--xxxlarge lg:text--mega', 'text--xlarge lg:text--xxlarge', 'label lg:label--large'),
+    'half_horizontal': ('text--xlarge lg:text--xxxlarge', 'text--base lg:text--xlarge', 'label label--small lg:label--base'),
+    'half_vertical': ('text--xlarge lg:text--xxxlarge lg:portrait:text--xxlarge', 'text--base lg:text--xlarge', 'label label--small lg:label--base'),
+    'quadrant': ('text--large lg:text--xxlarge', 'text--small lg:text--large', 'label label--small lg:label--base'),
+}
+FEATURED_DECKS = {'did-you-know', 'learn-ai'}
+LISTINGS = {
+    'meteor-shower-watch': ('A dark hour for the next shower', 'nature,environment'),
+    'did-you-know': ('One good fact a day', 'education,nature'),
+    'learn-ai': ('An AI idea a day', 'education,programming'),
+    'archive-day': ('One date, three moments in history', 'education,discovery'),
+    'born-on-this-day': ('Who shares today’s birthday?', 'education,discovery'),
+    'todays-observances': ('What’s being marked today?', 'calendar,discovery'),
+    'weather-verdict': ('Do I need an umbrella?', 'environment,life'),
+    'dark-sky-window': ('When to go stargazing', 'nature,environment'),
+    'frizz-watch': ('Is it a frizzy hair day?', 'life,environment'),
+    'grid-window': ('A lower-carbon hour for laundry', 'environment,life'),
+}
+
 def field(key, name, default, kind='string', **extra):
     return dict(keyname=key, name=name, field_type=kind, default=str(default), **extra)
 
@@ -17,7 +38,7 @@ def fields(slug):
         return [field('order','Card order','shuffle','select',options=[{'Shuffled':'shuffle'},{'Published order':'published'}]),
                 field('offset','Starting offset in published order',0,'number',min=0,max=length-1)]
     loc = [field('latitude','Latitude',51.5,'number',min=-90,max=90,step=0.001),field('longitude','Longitude',-0.12,'number',min=-180,max=180,step=0.001)]
-    result = loc if slug in WEATHER | {'air-and-pollen','daylight-ledger'} else []
+    result = loc if slug in WEATHER | {'air-and-pollen','daylight-ledger','meteor-shower-watch'} else []
     extra = {
         'frizz-watch':[field('sensitivity','Personal sensitivity','standard','select',options=['Sensitive','Standard','Tolerant'])],
         'dark-sky-window':[field('cloud_limit','Maximum hourly cloud cover (%)',35,'number',min=0,max=100)],
@@ -75,6 +96,15 @@ def build():
         out=folder/'src'
         out.mkdir(parents=True,exist_ok=True)
         config=dict(name=title,strategy='static',static_data='{}',refresh_interval=int(interval),no_screen_padding='yes',dark_mode='no',custom_fields=[dict(keyname='author_bio',name='About this recipe',field_type='author_bio',description=blurb+' Source: '+credit+'.',learn_more_url=url,github_url='https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/'+slug)]+fields(slug))
+        if slug in LISTINGS:
+            config['description'], config['custom_fields'][0]['category'] = LISTINGS[slug]
+        if slug in {'born-on-this-day', 'todays-observances', 'meteor-shower-watch'}:
+            config['custom_fields'][0]['github_url'] = 'https://github.com/ip999/trmnl-fieldnotes'
+        if slug in FEATURED_DECKS:
+            config.update(no_screen_padding='no', serverless_language='node', framework_version='3.4.7')
+            bio, _, offset = config['custom_fields']
+            bio.update(description=blurb, learn_more_url=f'https://github.com/ip999/trmnl-fieldnotes/blob/main/recipes/{slug}/CARDS.md')
+            offset.update(name='Skip cards in published order', help_text='Leave at 0 to start with card 1. Set to 9 to start with card 10. Shuffled decks ignore this setting.')
         (out/'settings.yml').write_text(yaml.safe_dump(config,allow_unicode=True,sort_keys=False))
         deck=SRC/'decks'/f'{slug}.tsv'
         extra=''
@@ -90,8 +120,8 @@ def build():
         else:
             logic=SRC/'observers'/f'{slug}.js'
         code=[SRC/'common.js']+([SRC/'weather.js'] if slug in WEATHER else [])+[logic]
-        if slug in {'dark-sky-window','aisi-news'}:
-            package, script, symbol = ('suncalc','suncalc.js','SunCalc') if slug=='dark-sky-window' else ('qrcode-generator','qrcode.js','qrcode')
+        if slug in {'dark-sky-window','meteor-shower-watch','aisi-news'}:
+            package, script, symbol = ('qrcode-generator','qrcode.js','qrcode') if slug=='aisi-news' else ('suncalc','suncalc.js','SunCalc')
             directory=ROOT/'node_modules'/package
             license_file=directory/'LICENSE'
             if not license_file.exists():
@@ -99,6 +129,13 @@ def build():
             notice='/*\n'+license_file.read_text()+'\n*/\n'
             extra+=notice+f'const {symbol} = (() => {{ const module = {{exports: {{}}}}; const exports=module.exports;\n'+(directory/script).read_text()+'\nreturn module.exports; })();\n'
         transform=extra+'\n'.join(p.read_text() for p in code)
+        if slug in FEATURED_DECKS:
+            # Initialise the deck inside TRMNL's entry point. It needs no network or location input.
+            transform = ('async function run(input) {\n' + extra + 'const day = 86400000;\n'
+                         + "const board = (value, caption, rows, stamp) => ({value, caption, rows, stamp});\n"
+                         + logic.read_text()
+                         + "\nconst t = input?.trmnl || {};\nreturn observe({now: new Date(), zone: t.user?.time_zone_iana || 'UTC', "
+                         + "settings: t.plugin_settings?.custom_fields_values || {}, state: t.state || {}});\n}\n")
         if len(transform.encode()) >= 100_000:
             raise ValueError(f'{slug} exceeds the TRMNL file-size limit')
         (out/'transform.js').write_text(transform)
@@ -106,15 +143,26 @@ def build():
         glyph=(SRC/'icons'/f'{icon_name}.svg').read_text()
         (folder/'icon.svg').write_text(glyph)
         for layout in LAYOUTS:
+            if slug in FEATURED_DECKS:
+                headline, body, source = CARD_VIEWS[layout]
+                view = ('{% render "fact_card", headline: value, explanation: caption, url: link, credit: source, '
+                        'subject: topic, card_number: stamp, '
+                        f'title_size: "{headline}", body_size: "{body}", source_size: "{source}" %' + '}')
+                (out/f'{layout}.liquid').write_text(view + '\n')
+                continue
             template=(SRC/'screen.liquid').read_text()
             if deck.exists():
                 template=template.replace('<header class="fn-head">__TITLE__</header>', '<header class="fn-head">__TITLE__ · {{ topic | escape }}</header>').replace('__CREDIT__</span>', '{% if link %}<a href="{{ link | escape }}">{{ source | escape }}</a>{% else %}{{ source | default: "__CREDIT__" | escape }}{% endif %}</span>')
-            if slug=='archive-day':
+            if slug in {'archive-day','born-on-this-day','todays-observances'}:
                 template=template.replace('{{ row.detail | escape }}','<a href="{{ row.url | escape }}">{{ row.detail | escape }}</a>')
-            if slug in FEEDS or slug=='archive-day':
+            if slug in FEEDS or slug in {'archive-day','born-on-this-day','todays-observances'}:
                 template=template.replace('{{ value | default: "Awaiting data" | escape }}','{% if article_url %}<a href="{{ article_url | escape }}" style="color:inherit;text-decoration:none">{{ value | escape }}</a>{% else %}{{ value | default: "Awaiting data" | escape }}{% endif %}')
             if slug in FEEDS or deck.exists():
                 template=template.replace('<div class="fn-page">','<div class="fn-page fn-editorial">')
+            if slug=='born-on-this-day':
+                template=template.replace('<div class="fn-main">','<div class="fn-main">{% if birth_year %}<div class="fn-year">Born {{ birth_year | escape }}</div>{% endif %}')
+            if slug in {'born-on-this-day','todays-observances'}:
+                template=template.replace('__CREDIT__</span>', '<a href="{{ calendar_url | default: "https://en.wikipedia.org/wiki/List_of_days_of_the_year" | escape }}">Wikipedia contributors</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span>')
             if slug in {'aisi-news','metr-news'}:
                 template=(SRC/'features/research-summary.liquid').read_text()+template
             if (SRC/'features'/f'{slug}.liquid').exists():
@@ -126,16 +174,27 @@ def build():
             template=template.replace('<header class="fn-head">','<header class="fn-head">'+glyph)
             template+='\n{% comment %}'+(SRC/'icons/LICENSE').read_text()+'{% endcomment %}\n'
             (out/f'{layout}.liquid').write_text(template)
+        if slug in FEATURED_DECKS:
+            shared = (SRC/'features/fact-card.liquid').read_text().replace('__TITLE__', title)
+            (out/'shared.liquid').write_text(shared)
+        archive_files = ['settings.yml', 'transform.js'] + [layout + '.liquid' for layout in LAYOUTS]
+        if slug in FEATURED_DECKS:
+            archive_files.append('shared.liquid')
         with zipfile.ZipFile(ROOT/'dist'/f'{slug}.zip','w') as archive:
-            for p in sorted(out.iterdir()):
-                entry=zipfile.ZipInfo(p.name)
-                archive.writestr(entry,p.read_bytes(),compress_type=zipfile.ZIP_DEFLATED)
-        settingdoc='\n'.join('- '+f['name']+' — '+('default `'+f['default']+'`' if 'default' in f else ('optional' if f.get('optional') else 'required')) for f in fields(slug)) or 'Runs immediately with the built-in settings.'
+            for name in sorted(archive_files):
+                entry=zipfile.ZipInfo(name)
+                entry.create_system=3  # Keep the same ZIP bytes on Windows and Unix.
+                archive.writestr(entry,(out/name).read_text(encoding='utf-8').encode('utf-8'),compress_type=zipfile.ZIP_DEFLATED)
+        options = [item for item in config['custom_fields'] if item['field_type'] != 'author_bio']
+        settingdoc='\n'.join('- '+f['name']+' — '+('default `'+f['default']+'`' if 'default' in f else ('optional' if f.get('optional') else 'required')) for f in options) or 'Runs immediately with the built-in settings.'
         (folder/'README.md').write_text(f'# {title}\n\n{blurb}\n\n![Full screen](screen.png)\n\n## Install\n\nImport [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/{slug}.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.\n\n{settingdoc}\n\n## Listing and data\n\nUse the opening paragraph as the listing description. Refresh every {interval} minutes. Source and attribution: [{credit}]({url}). The recipe runs inside TRMNL Serverless. Time labels use the device owner’s IANA time zone when supplied, otherwise UTC. Source-specific time scales are labelled on screen.\n')
         if deck.exists():
             with (folder/'README.md').open('a') as doc:
                 card_index(cards,folder/'CARDS.md')
                 doc.write(f'\n## Daily cards\n\nAll {len(cards)} cards include their full explanation and a source on the same screen. A personal shuffle advances by local calendar date, on the next refresh. Every card appears once per cycle before the deck reshuffles. A missed day advances the sequence. Card numbers stay fixed for reference. Choose Published order to read the numbered sequence.\n\n[Browse all {len(cards)} cards and sources](CARDS.md).\n')
+        if slug=='meteor-shower-watch':
+            with (folder/'README.md').open('a') as doc:
+                doc.write((SRC/'features/meteor-shower-watch.md').read_text())
         index.append(dict(slug=slug,title=title,query=query))
     (ROOT/'tools/index.json').write_text(json.dumps(index,indent=2)+'\n')
 if __name__=='__main__': build()

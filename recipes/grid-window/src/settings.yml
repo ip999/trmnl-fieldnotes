@@ -8,8 +8,10 @@ custom_fields:
 - keyname: author_bio
   name: About this recipe
   field_type: author_bio
-  description: 'Find the lowest-carbon continuous hour in Great Britain’s next day
-    of half-hour forecasts. Compare it with the next available full hour before scheduling
-    an appliance. Source: NESO.'
+  description: 'When should you run the washing machine? See the start time for the
+    lowest-carbon hour in the next 24 hours and how much waiting could save. Uses
+    the Great Britain electricity forecast from NESO. Source: NESO.'
   learn_more_url: https://carbonintensity.org.uk/
   github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/grid-window
+  category: environment,life
+description: A lower-carbon hour for laundry

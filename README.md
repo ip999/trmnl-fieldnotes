@@ -1,8 +1,8 @@
 # TRMNL Fieldnotes
 
-29 standalone e-ink recipes for everyday decisions, skywatching, field observations, learning and publisher news. Each recipe includes four Liquid layouts, a Serverless transform, settings, a monochrome icon, a screenshot and an import ZIP.
+32 standalone e-ink recipes for everyday decisions, skywatching, field observations, learning and publisher news. Each recipe includes four Liquid layouts, a Serverless transform, settings, a monochrome icon, a screenshot and an import ZIP.
 
-**Start with the [critical review of all 29 recipes](REVIEW.md)** for submission decisions and weaknesses. The [marketplace audit](CATALOGUE.md) documents overlap with existing public recipes.
+**Start with the [critical review of the original 29 recipes](REVIEW.md)** for submission decisions and weaknesses. The [marketplace audit](CATALOGUE.md) documents overlap with existing public recipes.
 
 [Submission and GitHub Sync guide](PUBLISHING.md) · [Tests and build instructions](TESTING.md) · [Future ideas](BACKLOG.md)
 
@@ -44,6 +44,9 @@ Download one ZIP and choose **Import new** in TRMNL Private Plugins. Open the re
 | [Next Bank Holiday](recipes/holiday-bridge/README.md) | Count the UK calendar days to the next bank holiday in your division, including substitute days. | [ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/holiday-bridge.zip) |
 | [Air and Pollen Ledger](recipes/air-and-pollen/README.md) | See which available pollutant scores highest on the European AQI alongside grass, birch and alder pollen. | [ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/air-and-pollen.zip) |
 | [Next Tide Turn](recipes/tide-turn/README.md) | Read the next predicted high or low at a US station and compare the following three turns. | [ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/tide-turn.zip) |
+| [Meteor Shower Watch](recipes/meteor-shower-watch/) | Find a dark observing hour near the next selected shower peak. | [ZIP](dist/meteor-shower-watch.zip?raw=true) |
+| [Born on This Day](recipes/born-on-this-day/) | See who was born on this date, with a different biography every eight hours. | [ZIP](dist/born-on-this-day.zip?raw=true) |
+| [Today’s Observances](recipes/todays-observances/) | Find festivals, anniversaries and feast days listed for today. | [ZIP](dist/todays-observances.zip?raw=true) |
 | [Three Eras Today](recipes/archive-day/README.md) | Read what happened on this date across three eras, with a linked Wikipedia reference for each event. | [ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/archive-day.zip) |
 | [Rain Gauge Ledger](recipes/rain-ledger/README.md) | Total the last day of reported quarter-hour rain measurements at one English gauge. | [ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/rain-ledger.zip) |
 | [Notable Bird Notebook](recipes/bird-notebook/README.md) | Find recently reported notable species in an eBird region. | [ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/bird-notebook.zip) |

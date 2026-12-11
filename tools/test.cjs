@@ -3,11 +3,10 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const {Liquid} = require('liquidjs');
+const {recipeEngine} = require('./liquid.cjs');
 const index = require('./index.json');
 const record = process.argv.includes('--record');
 const live = process.argv.includes('--live');
-const engine = new Liquid();
 const root = path.resolve(__dirname,'..');
 process.chdir(root);
 const realFetch = global.fetch;
@@ -16,6 +15,7 @@ fs.mkdirSync(output,{recursive:true});
 
 async function check({slug}) {
   const dir='recipes/'+slug+'/src', raw=fs.readFileSync(dir+'/transform.js','utf8');
+  const engine=recipeEngine(dir);
   const file='fixtures/'+slug+'.json';
   const fixture=(record||live)?{date:new Date().toISOString(),calls:[]}:JSON.parse(fs.readFileSync(file));
   const input={trmnl:{user:{time_zone_iana:'Europe/London'},plugin_settings:{custom_fields_values:{}}}};
@@ -70,7 +70,17 @@ async function check({slug}) {
     assert.deepEqual(JSON.parse(JSON.stringify(visible)),fixture.expected);
     assert.ok(index>=fixture.calls.length);
   }
-  if(fixture.calls.length) assert.equal((await execute(async()=>{throw Error('offline');})).value,'No reading');
+  if(fixture.calls.length) {
+    const offline = await execute(async()=>{throw Error('offline');});
+    const weatherOrGrid = ['dark-sky-window','frizz-watch','weather-verdict','grid-window'].includes(slug);
+    const wikipediaOffline = {
+      'archive-day': 'Anniversaries unavailable',
+      'born-on-this-day': 'Birthdays unavailable',
+      'todays-observances': 'Calendar unavailable'
+    };
+    const expected = wikipediaOffline[slug] || (weatherOrGrid ? 'Forecast unavailable' : 'No reading');
+    assert.equal(offline.value, fixture.offline_value || expected, slug);
+  }
   if(slug==='bird-notebook')assert.equal((await execute(fetch,{trmnl:{}})).value,'Add eBird key');
   if(slug==='anthropic-news'){
     const longest=fixture.calls[0].payload.match(/Anthropic announces closing of initial public offering[^<]+/i)?.[0];

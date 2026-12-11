@@ -8,11 +8,13 @@ custom_fields:
 - keyname: author_bio
   name: About this recipe
   field_type: author_bio
-  description: 'Choose a lead question for the next six hours. Check the umbrella,
-    laundry, layers and jogging verdicts together before stepping outside. Source:
-    MET Norway.'
+  description: 'Pick the question you ask before you leave home. Will you need an
+    umbrella or an extra layer? Is there a mild hour for a run, or a dry stretch to
+    hang the washing out? The answers use the next six hours of the MET Norway forecast
+    for your chosen location. Source: MET Norway.'
   learn_more_url: https://api.met.no/weatherapi/locationforecast/2.0/documentation
   github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/weather-verdict
+  category: environment,life
 - keyname: latitude
   name: Latitude
   field_type: number
@@ -36,3 +38,4 @@ custom_fields:
   - Laundry
   - Layers
   - Jog
+description: Do I need an umbrella?

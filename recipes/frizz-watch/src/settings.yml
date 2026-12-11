@@ -8,12 +8,13 @@ custom_fields:
 - keyname: author_bio
   name: About this recipe
   field_type: author_bio
-  description: 'See today’s dew-point estimate and the peak in each of three eight-hour
-    blocks. Choose a sensitivity that fits your experience. The standard moderate
-    and high bands begin at 13°C and 18°C. Sensitive lowers both thresholds by 3°C
-    and tolerant raises them by 3°C. Source: MET Norway.'
+  description: 'Check the dew point before you do your hair. Frizz Watch gives you
+    a low, moderate or high estimate now, plus the peak for each eight-hour stretch
+    ahead. Set the sensitivity to match how your hair usually responds. Weather data
+    comes from MET Norway. Source: MET Norway.'
   learn_more_url: https://api.met.no/weatherapi/locationforecast/2.0/documentation
   github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/frizz-watch
+  category: life,environment
 - keyname: latitude
   name: Latitude
   field_type: number
@@ -36,3 +37,4 @@ custom_fields:
   - Sensitive
   - Standard
   - Tolerant
+description: Is it a frizzy hair day?
