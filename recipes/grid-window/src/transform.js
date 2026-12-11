@@ -48,16 +48,17 @@ async function observe(c) {
   if (!windows.length) return board('Forecast unavailable', 'NESO has no complete one-hour forecast in the next 24 hours.', [], 'Great Britain');
   const first = windows[0];
   const best = windows.reduce((low, hour) => low.mean <= hour.mean ? low : hour);
-  function range(hour) {
-    const from = c.date(hour.start), to = c.date(hour.end);
-    return from + ' ' + c.time(hour.start) + '–' + (from === to ? '' : to + ' ') + c.time(hour.end);
+  const today = c.date(c.now);
+  function startLabel(hour) {
+    return c.time(hour.start) + ' on ' + c.date(hour.start);
   }
+  const dayLabel = c.date(best.start) === today ? 'Today' : c.date(best.start);
   const saving = first.mean > 0 ? Math.round(100 * (first.mean - best.mean) / first.mean) : 0;
-  const caption = saving > 0 ? saving + '% lower carbon intensity than the first available hour' :
-    best === first ? 'The first available hour has the lowest forecast intensity.' : 'The two hours have similar forecast intensity.';
-  return board(range(best), caption, [
-    ['Best hour', Math.round(best.mean) + ' gCO₂/kWh'],
-    ['First available', range(first)],
-    ['First hour', Math.round(first.mean) + ' gCO₂/kWh']
-  ], 'Great Britain · ' + c.zone);
+  let advice = 'Start a one-hour wash then. The first available hour already has the lowest forecast CO₂ per kWh.';
+  if (saving > 0) {
+    advice = 'Start a one-hour wash then for about ' + saving + '% less CO₂ per kWh than starting at ' + startLabel(first) + '.';
+  } else if (best !== first) {
+    advice = 'For a one-hour wash, starting at ' + startLabel(first) + ' gives about the same CO₂ per kWh.';
+  }
+  return board(dayLabel + ' at ' + c.time(best.start), advice, [], 'GB electricity forecast · ' + c.zone);
 }
