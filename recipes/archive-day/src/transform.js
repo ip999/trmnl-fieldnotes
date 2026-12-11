@@ -38,12 +38,13 @@ async function observe(c) {
   const calendar = Object.fromEntries(parts.map(part => [part.type, part.value]));
   const url = 'https://en.wikipedia.org/api/rest_v1/feed/onthisday/selected/' + calendar.month + '/' + calendar.day;
   const reply = await readJSON(url).catch(() => null);
-  const items = (Array.isArray(reply?.selected) ? reply.selected : [])
+  const unavailable = () => board('Anniversaries unavailable', 'Couldn’t load Wikipedia’s list. The next refresh will try again.', [], c.date(c.now));
+  if (!Array.isArray(reply?.selected)) return unavailable();
+  if (!reply.selected.length) return board('No events listed', 'Wikipedia lists no selected anniversaries for this date.', [], c.date(c.now));
+  const items = reply.selected
     .filter(event => Number.isInteger(event.year) && typeof event.text === 'string' && event.text.trim() && event.pages?.[0]?.titles?.normalized)
     .sort((a, b) => a.year - b.year);
-  if (!items.length) {
-    return board('No events available', 'Wikipedia has no selected anniversaries available for this date. The next refresh will try again.', [], c.date(c.now));
-  }
+  if (!items.length) return unavailable();
   const sample = [...new Set([items[0], items[Math.floor(items.length / 2)], items.at(-1)])];
   const selected = sample[Math.floor(c.now.getUTCHours() / 8) % sample.length];
   const clean = event => event.text.replace(/\s*\([^()]{0,80}\bpictured\b[^()]{0,80}\)/gi, '').trim();
