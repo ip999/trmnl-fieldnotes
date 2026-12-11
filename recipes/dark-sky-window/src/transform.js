@@ -413,8 +413,10 @@ function altitude(at,lat,lon) {
 }
 
 async function observe(c) {
-  const hours = await forecast(c,24);
-  const limit = number(c.settings.cloud_limit ?? 35);
+  const limit = Number(c.settings.cloud_limit === '' ? 35 : c.settings.cloud_limit ?? 35);
+  if (!Number.isFinite(limit) || limit < 0 || limit > 100) return board('Check cloud limit', 'Enter a maximum cloud cover between 0 and 100%.', [], 'Cloud settings');
+  const hours = await forecast(c,24).catch(() => null);
+  if (!hours) return board('Forecast unavailable', 'MET Norway has not supplied 24 consecutive hourly forecasts for this location.', [], 'Next refresh will retry');
   const windows = [];
   let current;
   for (const hour of hours) {
@@ -432,8 +434,9 @@ async function observe(c) {
   const mid=new Date((best.start+best.end)/2);
   const moon=SunCalc.getMoonPosition(mid,c.lat,c.lon).altitude*180/Math.PI;
   const duration=Math.floor((best.end-best.start)/60000);
-  return board(best.start===+c.now?'Now':c.time(best.start),c.date(best.start)+' · '+Math.floor(duration/60)+'h '+duration%60+'m until '+c.time(best.end),[
-    ['Cloud ceiling in window',Math.round(best.cloud)+'%'],['Moon at midpoint',moon>=0?Math.round(moon)+'° above horizon':'Below horizon'],
+  const endDate = c.date(best.start) === c.date(best.end) ? '' : c.date(best.end) + ' ';
+  return board(best.start===+c.now?'Window open now':c.time(best.start),c.date(best.start)+' '+c.time(best.start)+'–'+endDate+c.time(best.end)+' · '+Math.floor(duration/60)+'h '+duration%60+'m',[
+    ['Peak cloud cover',Math.round(best.cloud)+'%'],['Moon at midpoint',moon>=0?Math.round(moon)+'° above horizon':'Below horizon'],
     ['Illuminated disc',Math.round(SunCalc.getMoonIllumination(mid).fraction*100)+'%']
   ],c.zone);
 }

@@ -68,16 +68,23 @@ function altitude(at,lat,lon) {
 }
 
 async function observe(c) {
-  const hours=await forecast(c,6);
-  const rain=hours.reduce((n,h)=>n+h.rain,0), cold=Math.min(...hours.map(h=>h.temp));
-  const dry=hours.every(h=>h.rain===0 && h.humidity<75 && h.wind>=1 && altitude(h.at,c.lat,c.lon)>0);
-  const run=hours.find(h=>h.temp>=5 && h.temp<=20 && h.rain<0.2 && h.wind<7);
-  const answers={'umbrella':[rain>=0.2?'Pack one':'Leave it',rain.toFixed(1)+' mm forecast'],
-    'laundry':[dry?'Hang it out':'Use the rack','Six-hour drying window'],
-    'layers':[cold<8?'Warm coat':cold<16?'Light layer':'Short sleeves',cold.toFixed(0)+'°C low'],
-    'jog':[run?(Date.parse(run.at)<=+c.now?'Now':c.time(run.at)):'Wait','Dry, mild running hour']};
-  const focus=Object.hasOwn(answers,c.settings.focus)?c.settings.focus:'umbrella';
-  const [verdict,reason]=answers[focus];
-  const labels={umbrella:"Umbrella",laundry:"Drying laundry",layers:"Layers",jog:"Jogging"};
-  return board(verdict,labels[focus]+" · "+reason,Object.entries(answers).filter(([k])=>k!==focus).map(([k,v])=>[k,v[0]]),'Through '+c.time(Date.parse(hours[5].at)+3600000));
+  const hours = await forecast(c, 6).catch(() => null);
+  if (!hours) return board('Forecast unavailable', 'MET Norway has not supplied six consecutive hourly forecasts for this location.', [], 'Next refresh will retry');
+  const rain = hours.reduce((sum, hour) => sum + hour.rain, 0);
+  const cold = Math.min(...hours.map(hour => hour.temp));
+  const drying = hours.every(hour => hour.rain === 0 && hour.humidity < 75 && hour.wind >= 1 && altitude(hour.at, c.lat, c.lon) > 0);
+  const run = hours.find(hour => hour.temp >= 5 && hour.temp <= 20 && hour.rain < 0.2 && hour.wind < 7);
+  const answers = {
+    umbrella: [rain >= 0.2 ? 'Take an umbrella' : 'Umbrella optional', rain.toFixed(1) + ' mm of rain forecast'],
+    laundry: [drying ? 'Hang it outside' : 'Dry laundry indoors', drying ? 'Six dry daylight hours with a breeze' : 'No six-hour stretch of dry, breezy daylight'],
+    layers: [cold < 8 ? 'Warm coat' : cold < 16 ? 'Light layer' : 'Short sleeves', 'Forecast low of ' + Math.round(cold) + '°C'],
+    jog: [run ? (Date.parse(run.at) <= +c.now ? 'Jog this hour' : 'Jog at ' + c.time(run.at)) : 'No mild, dry hour',
+      run ? Math.round(run.temp) + '°C, ' + run.rain.toFixed(1) + ' mm rain and ' + run.wind.toFixed(1) + ' m/s wind' : 'No hour meets the temperature, rain and wind limits']
+  };
+  const labels = {umbrella: 'Umbrella', laundry: 'Laundry', layers: 'Layers', jog: 'Jogging'};
+  const choice = String(c.settings.focus || '').toLowerCase();
+  const focus = Object.hasOwn(answers, choice) ? choice : 'umbrella';
+  const rows = Object.entries(answers).filter(([key]) => key !== focus).map(([key, answer]) => [labels[key], answer[0]]);
+  const end = Date.parse(hours.at(-1).at) + 3600000;
+  return board(answers[focus][0], labels[focus] + ' · ' + answers[focus][1], rows, 'Through ' + c.date(end) + ' ' + c.time(end));
 }
