@@ -143,5 +143,20 @@
     "slug": "safer-setting",
     "title": "One Safer Setting",
     "query": "security tips"
+  },
+  {
+    "slug": "todays-observances",
+    "title": "Today\u2019s Observances",
+    "query": "holidays and observances"
+  },
+  {
+    "slug": "born-on-this-day",
+    "title": "Born on This Day",
+    "query": "born on this day"
+  },
+  {
+    "slug": "meteor-shower-watch",
+    "title": "Meteor Shower Watch",
+    "query": "meteor showers"
   }
 ]

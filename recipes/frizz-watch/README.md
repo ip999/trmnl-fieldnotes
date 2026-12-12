@@ -1,6 +1,6 @@
 # Frizz Watch
 
-See today’s dew-point estimate and the peak in each of three eight-hour blocks. Choose a sensitivity that fits your experience. The standard moderate and high bands begin at 13°C and 18°C. Sensitive lowers both thresholds by 3°C and tolerant raises them by 3°C.
+Check the dew point before you do your hair. Frizz Watch gives you a low, moderate or high estimate now, plus the peak for each eight-hour stretch ahead. Set the sensitivity to match how your hair usually responds. Weather data comes from MET Norway.
 
 ![Full screen](screen.png)
 
