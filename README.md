@@ -1,6 +1,6 @@
 # TRMNL Fieldnotes
 
-35 standalone e-ink recipes for everyday decisions, skywatching, field observations, learning and publisher news. Each recipe includes four Liquid layouts, a Serverless transform, settings, a monochrome icon, a screenshot and an import ZIP.
+36 standalone e-ink recipes for everyday decisions, skywatching, field observations, learning and publisher news. Each recipe includes four Liquid layouts, a Serverless transform, settings, a monochrome icon, a screenshot and an import ZIP.
 
 **Start with the [critical review of the original 29 recipes](REVIEW.md)** for submission decisions and weaknesses. The [marketplace audit](CATALOGUE.md) documents overlap with existing public recipes.
 
@@ -45,6 +45,7 @@ Download one ZIP and choose **Import new** in TRMNL Private Plugins. Open the re
 | [Air and Pollen Ledger](recipes/air-and-pollen/README.md) | See which available pollutant scores highest on the European AQI alongside grass, birch and alder pollen. | [ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/air-and-pollen.zip) |
 | [Next Tide Turn](recipes/tide-turn/README.md) | Read the next predicted high or low at a US station and compare the following three turns. | [ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/tide-turn.zip) |
 | [Asteroid Census](recipes/asteroid-census/) | Track how many near-Earth asteroids have been discovered, including those about 140 metres or larger. | [ZIP](dist/asteroid-census.zip?raw=true) |
+| [Satellites in Orbit](recipes/satellites-in-orbit/) | Count active satellites, other payloads and orbital debris from the daily SATCAT boxscore. | [ZIP](dist/satellites-in-orbit.zip?raw=true) |
 | [Nearby Exoplanet Atlas](recipes/nearby-exoplanet-atlas/) | Follow one real world a day on a map of nearby planet hosts. | [ZIP](dist/nearby-exoplanet-atlas.zip?raw=true) |
 | [The Space Race](recipes/the-space-race/) | Compare worldwide orbital launch attempts with the same date last year. | [ZIP](dist/the-space-race.zip?raw=true) |
 | [Meteor Shower Watch](recipes/meteor-shower-watch/) | Find a dark observing hour near the next selected shower peak. | [ZIP](dist/meteor-shower-watch.zip?raw=true) |

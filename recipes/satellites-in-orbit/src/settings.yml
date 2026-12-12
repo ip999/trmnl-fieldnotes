@@ -1,0 +1,19 @@
+name: Satellites in Orbit
+strategy: static
+static_data: '{}'
+refresh_interval: 1440
+no_screen_padding: 'no'
+dark_mode: 'no'
+custom_fields:
+- keyname: author_bio
+  name: About this recipe
+  field_type: author_bio
+  description: 'How many satellites are active? See the daily count alongside the
+    other payloads and debris CelesTrak lists in Earth orbit. The bar shows how much
+    of the catalogue each group accounts for. Source: CelesTrak SATCAT.'
+  learn_more_url: https://celestrak.org/satcat/boxscore.php
+  github_url: https://github.com/ip999/trmnl-fieldnotes
+  category: nature,discovery
+description: How many satellites are active?
+serverless_language: node
+framework_version: 3.4.7

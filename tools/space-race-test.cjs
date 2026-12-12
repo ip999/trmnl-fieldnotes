@@ -64,7 +64,7 @@ test('archived comparison matches independent counts from the real GCAT extract'
 });
 
 test('new space listings fit the 35-character catalogue description field',()=>{
-  for (const slug of ['the-space-race','asteroid-census','nearby-exoplanet-atlas']){
+  for (const slug of ['the-space-race','asteroid-census','nearby-exoplanet-atlas','satellites-in-orbit']){
     const yaml=fs.readFileSync('recipes/'+slug+'/src/settings.yml','utf8');
     const description=yaml.match(/^description: (.+)$/m)?.[1];
     assert.ok(description && Array.from(description).length<=35,slug);

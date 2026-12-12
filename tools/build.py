@@ -19,6 +19,7 @@ WIKI_RECIPES = {'archive-day', 'born-on-this-day', 'todays-observances'}
 UTILITY_RECIPES = {'weather-verdict', 'dark-sky-window', 'frizz-watch', 'grid-window', 'meteor-shower-watch'}
 LOCATION_PICKER = {'weather-verdict', 'frizz-watch', 'dark-sky-window', 'meteor-shower-watch'}
 LISTINGS = {
+    'satellites-in-orbit': ('How many satellites are active?', 'nature,discovery'),
     'the-space-race': ('Orbital launches, year on year', 'education,discovery'),
     'nearby-exoplanet-atlas': ('One world within 100 light-years', 'nature,education'),
     'asteroid-census': ('How many asteroids have we found?', 'nature,education'),
@@ -105,7 +106,7 @@ def build():
         out=folder/'src'
         out.mkdir(parents=True,exist_ok=True)
         native = None
-        if slug in {'nearby-exoplanet-atlas','asteroid-census','the-space-race'}:
+        if slug in {'nearby-exoplanet-atlas','asteroid-census','the-space-race','satellites-in-orbit'}:
             native = SRC/'features'/f'{slug}.native.liquid'
         elif slug in WIKI_RECIPES:
             native = SRC/'features/wiki.native.liquid'
@@ -114,12 +115,12 @@ def build():
         config=dict(name=title,strategy='static',static_data='{}',refresh_interval=int(interval),no_screen_padding='yes',dark_mode='no',custom_fields=[dict(keyname='author_bio',name='About this recipe',field_type='author_bio',description=blurb+' Source: '+credit+'.',learn_more_url=url,github_url='https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/'+slug)]+fields(slug))
         if slug in LISTINGS:
             config['description'], config['custom_fields'][0]['category'] = LISTINGS[slug]
-            if slug in {'the-space-race','nearby-exoplanet-atlas','asteroid-census'} and len(config['description']) > 35:
+            if slug in {'the-space-race','nearby-exoplanet-atlas','asteroid-census','satellites-in-orbit'} and len(config['description']) > 35:
                 raise ValueError(f'{slug}: listing descriptions must be 35 characters or fewer')
         if native:
             config.update(no_screen_padding='no', serverless_language='node', framework_version='3.4.7')
         if slug in {'born-on-this-day','todays-observances','meteor-shower-watch',
-                    'the-space-race','nearby-exoplanet-atlas','asteroid-census'}:
+                    'the-space-race','nearby-exoplanet-atlas','asteroid-census','satellites-in-orbit'}:
             config['custom_fields'][0]['github_url'] = 'https://github.com/ip999/trmnl-fieldnotes'
         if slug in FEATURED_DECKS:
             config.update(no_screen_padding='no', serverless_language='node', framework_version='3.4.7')
@@ -234,10 +235,10 @@ def build():
         if slug=='nearby-exoplanet-atlas':
             with (folder/'README.md').open('a') as doc:
                 doc.write('\n[Map key, data selection and scientific credits](SOURCES.md)\n')
-        if slug in {'the-space-race','nearby-exoplanet-atlas','asteroid-census'}:
+        if slug in {'the-space-race','nearby-exoplanet-atlas','asteroid-census','satellites-in-orbit'}:
             readme = folder/'README.md'
             readme.write_text(readme.read_text().replace(f'https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/{slug}.zip', f'../../dist/{slug}.zip?raw=true'))
-        if slug in {'meteor-shower-watch','the-space-race'}:
+        if slug in {'meteor-shower-watch','the-space-race','satellites-in-orbit'}:
             with (folder/'README.md').open('a') as doc:
                 doc.write((SRC/'features'/f'{slug}.md').read_text())
         if slug=='asteroid-census':

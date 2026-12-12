@@ -32,7 +32,7 @@ async function check({slug}) {
       }else{
         const res=await realFetch(url,options);
         if(!res.ok){console.error(slug,res.status,new URL(url).hostname);throw Error(res.status);}
-        payload=slug.endsWith('-news') || slug==='the-space-race'?await res.text():await res.json();
+        payload=slug.endsWith('-news') || ['the-space-race','satellites-in-orbit'].includes(slug)?await res.text():await res.json();
         if(slug==='the-space-race'){
           const headers={'content-range':res.headers.get('content-range'),'last-modified':res.headers.get('last-modified')};
           fixture.calls.push({url,payload,status:res.status,headers});
