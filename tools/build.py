@@ -15,6 +15,9 @@ CARD_VIEWS = {
     'quadrant': ('text--large lg:text--xxlarge', 'text--small lg:text--large', 'label label--small lg:label--base'),
 }
 FEATURED_DECKS = {'did-you-know', 'learn-ai'}
+WIKI_RECIPES = {'archive-day', 'born-on-this-day', 'todays-observances'}
+UTILITY_RECIPES = {'weather-verdict', 'dark-sky-window', 'frizz-watch', 'grid-window', 'meteor-shower-watch'}
+LOCATION_PICKER = {'weather-verdict', 'frizz-watch', 'dark-sky-window', 'meteor-shower-watch'}
 LISTINGS = {
     'meteor-shower-watch': ('A dark hour for the next shower', 'nature,environment'),
     'did-you-know': ('One good fact a day', 'education,nature'),
@@ -39,6 +42,8 @@ def fields(slug):
                 field('offset','Starting offset in published order',0,'number',min=0,max=length-1)]
     loc = [field('latitude','Latitude',51.5,'number',min=-90,max=90,step=0.001),field('longitude','Longitude',-0.12,'number',min=-180,max=180,step=0.001)]
     result = loc if slug in WEATHER | {'air-and-pollen','daylight-ledger','meteor-shower-watch'} else []
+    if slug in LOCATION_PICKER:
+        result = [field('location', 'Location', '51.5,-0.12', 'lat_lon', description='Choose a place on the map. The example is central London.')]
     extra = {
         'frizz-watch':[field('sensitivity','Personal sensitivity','standard','select',options=['Sensitive','Standard','Tolerant'])],
         'dark-sky-window':[field('cloud_limit','Maximum hourly cloud cover (%)',35,'number',min=0,max=100)],
@@ -95,9 +100,16 @@ def build():
         folder=ROOT/'recipes'/slug
         out=folder/'src'
         out.mkdir(parents=True,exist_ok=True)
+        native = None
+        if slug in WIKI_RECIPES:
+            native = SRC/'features/wiki.native.liquid'
+        elif slug in UTILITY_RECIPES:
+            native = SRC/'features/utility.native.liquid'
         config=dict(name=title,strategy='static',static_data='{}',refresh_interval=int(interval),no_screen_padding='yes',dark_mode='no',custom_fields=[dict(keyname='author_bio',name='About this recipe',field_type='author_bio',description=blurb+' Source: '+credit+'.',learn_more_url=url,github_url='https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/'+slug)]+fields(slug))
         if slug in LISTINGS:
             config['description'], config['custom_fields'][0]['category'] = LISTINGS[slug]
+        if native:
+            config.update(no_screen_padding='no', serverless_language='node', framework_version='3.4.7')
         if slug in {'born-on-this-day', 'todays-observances', 'meteor-shower-watch'}:
             config['custom_fields'][0]['github_url'] = 'https://github.com/ip999/trmnl-fieldnotes'
         if slug in FEATURED_DECKS:
@@ -129,6 +141,9 @@ def build():
             notice='/*\n'+license_file.read_text()+'\n*/\n'
             extra+=notice+f'const {symbol} = (() => {{ const module = {{exports: {{}}}}; const exports=module.exports;\n'+(directory/script).read_text()+'\nreturn module.exports; })();\n'
         transform=extra+'\n'.join(p.read_text() for p in code)
+        if slug in LOCATION_PICKER:
+            transform = transform.replace('async function run(input)', 'async function runAtLocation(input)', 1)
+            transform += '\n' + (SRC/'location-picker.js').read_text()
         if slug in FEATURED_DECKS:
             # Initialise the deck inside TRMNL's entry point. It needs no network or location input.
             transform = ('async function run(input) {\n' + extra + 'const day = 86400000;\n'
@@ -143,6 +158,12 @@ def build():
         glyph=(SRC/'icons'/f'{icon_name}.svg').read_text()
         (folder/'icon.svg').write_text(glyph)
         for layout in LAYOUTS:
+            if native:
+                view = ('{% render "native_screen", value: value, caption: caption, rows: rows, stamp: stamp, '
+                        'article_url: article_url, calendar_url: calendar_url, birth_year: birth_year, '
+                        'view: "' + layout + '" %}')
+                (out/f'{layout}.liquid').write_text(view + '\n')
+                continue
             if slug in FEATURED_DECKS:
                 headline, body, source = CARD_VIEWS[layout]
                 view = ('{% render "fact_card", headline: value, explanation: caption, url: link, credit: source, '
@@ -153,16 +174,10 @@ def build():
             template=(SRC/'screen.liquid').read_text()
             if deck.exists():
                 template=template.replace('<header class="fn-head">__TITLE__</header>', '<header class="fn-head">__TITLE__ · {{ topic | escape }}</header>').replace('__CREDIT__</span>', '{% if link %}<a href="{{ link | escape }}">{{ source | escape }}</a>{% else %}{{ source | default: "__CREDIT__" | escape }}{% endif %}</span>')
-            if slug in {'archive-day','born-on-this-day','todays-observances'}:
-                template=template.replace('{{ row.detail | escape }}','<a href="{{ row.url | escape }}">{{ row.detail | escape }}</a>')
-            if slug in FEEDS or slug in {'archive-day','born-on-this-day','todays-observances'}:
+            if slug in FEEDS:
                 template=template.replace('{{ value | default: "Awaiting data" | escape }}','{% if article_url %}<a href="{{ article_url | escape }}" style="color:inherit;text-decoration:none">{{ value | escape }}</a>{% else %}{{ value | default: "Awaiting data" | escape }}{% endif %}')
             if slug in FEEDS or deck.exists():
                 template=template.replace('<div class="fn-page">','<div class="fn-page fn-editorial">')
-            if slug=='born-on-this-day':
-                template=template.replace('<div class="fn-main">','<div class="fn-main">{% if birth_year %}<div class="fn-year">Born {{ birth_year | escape }}</div>{% endif %}')
-            if slug in {'born-on-this-day','todays-observances'}:
-                template=template.replace('__CREDIT__</span>', '<a href="{{ calendar_url | default: "https://en.wikipedia.org/wiki/List_of_days_of_the_year" | escape }}">Wikipedia contributors</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span>')
             if slug in {'aisi-news','metr-news'}:
                 template=(SRC/'features/research-summary.liquid').read_text()+template
             if (SRC/'features'/f'{slug}.liquid').exists():
@@ -177,8 +192,11 @@ def build():
         if slug in FEATURED_DECKS:
             shared = (SRC/'features/fact-card.liquid').read_text().replace('__TITLE__', title)
             (out/'shared.liquid').write_text(shared)
+        elif native:
+            shared = native.read_text().replace('__TITLE__', title).replace('__SLUG__', slug).replace('__CREDIT__', credit)
+            (out/'shared.liquid').write_text(shared)
         archive_files = ['settings.yml', 'transform.js'] + [layout + '.liquid' for layout in LAYOUTS]
-        if slug in FEATURED_DECKS:
+        if slug in FEATURED_DECKS or native:
             archive_files.append('shared.liquid')
         with zipfile.ZipFile(ROOT/'dist'/f'{slug}.zip','w') as archive:
             for name in sorted(archive_files):

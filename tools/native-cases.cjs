@@ -1,0 +1,71 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+
+const layouts = ['full','half_horizontal','half_vertical','quadrant'];
+const wikiFeeds = {'archive-day':'selected','born-on-this-day':'births','todays-observances':'holidays'};
+
+// The real merge variables also serve as expectations for the DOM/link checks.
+async function nativeCases(slug, dir, engine, fixture, execute, input, normal, output) {
+  if (!fs.existsSync(path.join(dir,'shared.liquid')) || ['learn-ai','did-you-know'].includes(slug)) return;
+  const replay = async url => {
+    const call = fixture.calls.find(call=>call.url===url);
+    if (!call) throw Error('Unrecorded URL '+url);
+    return {ok:true,json:async()=>structuredClone(call.payload)};
+  };
+  const cases = [{name:'normal',data:normal}];
+  async function add(name, {settings={}, at=fixture.date, network=replay}={}) {
+    const user = {...input.trmnl,plugin_settings:{custom_fields_values:settings}};
+    const data = await execute(network,{trmnl:user},at);
+    cases.push({name,data});
+    return data;
+  }
+  if (fixture.calls.length) await add('offline',{network:async()=>{throw Error('offline')}});
+  if (slug in wikiFeeds) {
+    await add('empty',{network:async()=>({ok:true,json:async()=>({[wikiFeeds[slug]]:[]})})});
+    const escapedUrl='https://en.wikipedia.org/wiki/Example?title=A%26B&oldid=21';
+    cases.push({name:'escaped article and rows',data:{
+      ...normal, value:'Example <fieldnotes-check> & “quoted”',
+      caption:'Caption <fieldnotes-check> & source', article_url:escapedUrl,
+      rows:[{label:'100 BCE',detail:'Row <fieldnotes-check> & source',url:escapedUrl+'&section=2'}]
+    }});
+  }
+  if (slug==='archive-day') {
+    const history = require('../fixtures/archive-day-long.json');
+    const long = await add('April 5 long anniversary',{
+      at:history.at,
+      network:async url=>{
+        assert.equal(url,history.source);
+        return {ok:true,json:async()=>history};
+      }
+    });
+    assert.equal(long.caption.length,250);
+    assert.deepEqual(Array.from(long.rows,row=>row.label),['1242','2000']);
+  }
+  if (slug==='born-on-this-day') {
+    for (const hour of ['00','16']) await add('lead at '+hour,{at:fixture.date.slice(0,11)+hour+':00:00Z'});
+  }
+  if (slug==='weather-verdict') {
+    for (const focus of ['laundry','layers','jog']) await add(focus,{settings:{focus}});
+  }
+  if (slug==='frizz-watch') {
+    for (const sensitivity of ['sensitive','tolerant']) await add(sensitivity,{settings:{sensitivity}});
+  }
+  if (slug==='dark-sky-window') await add('clear sky required',{settings:{cloud_limit:0}});
+  if (slug==='meteor-shower-watch') {
+    await add('polar daylight',{settings:{latitude:-90,longitude:0}});
+    await add('after last peak',{at:'2028-01-01T12:00:00Z'});
+  }
+  for (const example of cases) {
+    const {trmnl_state,...visible}=example.data;
+    example.data=visible;
+    example.layouts={};
+    for (const layout of layouts) {
+      const template=fs.readFileSync(path.join(dir,layout+'.liquid'),'utf8');
+      example.layouts[layout]=await engine.parseAndRender(template,visible);
+    }
+  }
+  fs.writeFileSync(path.join(output,slug+'-native.json'),JSON.stringify(cases));
+}
+
+module.exports = {nativeCases};

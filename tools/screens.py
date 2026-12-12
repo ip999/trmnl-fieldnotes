@@ -2,7 +2,7 @@
 from pathlib import Path
 import json
 import os
-from framework_render import CARD_BOUNDS, DEVICE, framework_page, set_view
+from framework_render import CARD_BOUNDS, NATIVE_BOUNDS, NATIVE_FIELDS, DEVICE, framework_page, set_view
 from zipfile import ZipFile
 import yaml
 from playwright.sync_api import sync_playwright
@@ -15,6 +15,7 @@ def main():
         rows=[row for row in rows if row['slug'] in selection.split(',')]
     slugs={row['slug'] for row in rows}
     checked=0
+    native_checks=0
     errors=[]
     cases=json.loads((ROOT/'.renders/cards.json').read_text(encoding='utf-8'))
     cases=[case for case in cases if case['slug'] in slugs]
@@ -45,13 +46,24 @@ def main():
             for layout in layouts:
                 html=(ROOT/'.renders'/f'{slug}-{layout}.html').read_text(encoding='utf-8')
                 if shared:
+                    variants=[] if slug in examples else json.loads((ROOT/'.renders'/f'{slug}-native.json').read_text(encoding='utf-8'))
                     for model in DEVICE:
                         for portrait in [False,True]:
                             set_view(framed,layout,model,portrait,html,settings['no_screen_padding']=='yes')
-                            overflow=framed.evaluate(CARD_BOUNDS)
+                            measure = CARD_BOUNDS if slug in examples else NATIVE_BOUNDS
+                            overflow=framed.evaluate(measure)
                             if overflow>2: errors.append((slug,layout,model,portrait,overflow))
+                            for variant in variants:
+                                set_view(framed,layout,model,portrait,variant['layouts'][layout],settings['no_screen_padding']=='yes')
+                                try:
+                                    framed.evaluate(NATIVE_FIELDS,[layout,variant['data']])
+                                    overflow=framed.evaluate(NATIVE_BOUNDS)
+                                except Exception as exc:
+                                    raise AssertionError((slug,variant['name'],layout,model,portrait)) from exc
+                                if overflow>2: errors.append((slug,variant['name'],layout,model,portrait,overflow))
+                                native_checks+=1
                             if save_preview and (layout,model,portrait)==('full','og',False):
-                                set_view(framed,layout,model,portrait,preview_cards[slug],settings['no_screen_padding']=='yes')
+                                set_view(framed,layout,model,portrait,preview_cards.get(slug,html),settings['no_screen_padding']=='yes')
                                 framed.locator('.screen').screenshot(path=str(ROOT/'recipes'/slug/'screen.png'))
                             checked+=1
                     continue
@@ -111,7 +123,7 @@ def main():
                 }""")
                 if overflow>2: errors.append((case['slug'],case['offset'],w,h,round(overflow,1)))
         browser.close()
-    print('Checked',checked,'layout geometries,',len(rows),'ZIPs and',
+    print('Checked',checked,'layout geometries,',native_checks,'native variant renders,',len(rows),'ZIPs and',
           sum(len(c.get('layouts',{}))*len(DEVICE)*2 for c in cases),'framework card renders.')
     if errors:raise AssertionError(errors)
 if __name__=='__main__':main()

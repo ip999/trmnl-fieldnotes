@@ -4,6 +4,7 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const {recipeEngine} = require('./liquid.cjs');
+const {nativeCases} = require('./native-cases.cjs');
 const index = require('./index.json');
 const record = process.argv.includes('--record');
 const live = process.argv.includes('--live');
@@ -41,10 +42,12 @@ async function check({slug}) {
     index++;
     return {ok:true,text:async()=>hit.payload,json:async()=>structuredClone(hit.payload)};
   }
-  class Clock extends Date {constructor(...args){super(...(args.length?args:[fixture.date]));} static now(){return Date.parse(fixture.date);}}
   const math=Object.create(Math);
   math.random=()=>0.125; // Stable demo installation seed for screenshot and replay.
-  function execute(network,args=input){return vm.runInNewContext(raw+'\nrun(input)',{fetch:network,input:args,Date:Clock,Math:math,Intl,AbortSignal,URL});}
+  function execute(network,args=input,at=fixture.date){
+    class Clock extends Date {constructor(...args){super(...(args.length?args:[at]));} static now(){return Date.parse(at);}}
+    return vm.runInNewContext(raw+'\nrun(input)',{fetch:network,input:args,Date:Clock,Math:math,Intl,AbortSignal,URL});
+  }
   const data=await execute(fetch);
   assert.notEqual(data.value,'No reading',slug+' failed to obtain a reading');
   assert.ok(data.caption && data.stamp && Array.isArray(data.rows));
@@ -100,5 +103,6 @@ async function check({slug}) {
     assert.ok(!html.includes('{{')&&!html.includes('{%'));
   }
   console.log(slug,data.value,data.caption.slice(0,72));
+  await nativeCases(slug,dir,engine,fixture,execute,input,data,output);
 }
 (async()=>{let failed=0;for(const row of index.filter(r=>(!live || r.slug!=='bird-notebook') && (!process.env.ONLY || process.env.ONLY.split(',').includes(r.slug)))){try{await check(row);}catch(e){failed++;console.error(row.slug,e.message);}}process.exitCode=failed?1:0;})();

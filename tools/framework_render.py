@@ -71,3 +71,85 @@ CARD_BOUNDS = """() => {
     }
     return overflow;
 }"""
+
+
+NATIVE_BOUNDS = """() => {
+    const view = document.querySelector('.view');
+    const main = view.querySelector('.layout'), bar = view.querySelector('.title_bar');
+    const bounds = view.getBoundingClientRect(), footer = bar.getBoundingClientRect();
+    const fields = [];
+    let excess = 0;
+    const walker = document.createTreeWalker(view, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+        const text = walker.currentNode;
+        if (!text.textContent.trim() || text.parentElement.closest('style,script')) continue;
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        const footerText = bar.contains(text);
+        const field = text.parentElement;
+        for (const line of range.getClientRects()) {
+            if (!line.width || !line.height) continue;
+            let top = line.top, bottom = line.bottom;
+            // Linked articles may intentionally display an excerpt. Respect only a
+            // real line clamp; arbitrary overflow:hidden must not conceal overlap.
+            for (let el=field;el && el!==view;el=el.parentElement) {
+                const css = getComputedStyle(el);
+                if (Number(css.webkitLineClamp)>0 && css.overflowY==='hidden') {
+                    const clip = el.getBoundingClientRect();
+                    top = Math.max(top,clip.top);
+                    bottom = Math.min(bottom,clip.bottom);
+                }
+            }
+            if (bottom-top<=1) continue;
+            excess = Math.max(excess, bounds.left-line.left, line.right-bounds.right,
+                              bounds.top-top, bottom-(footerText?bounds.bottom:footer.top));
+            for (const previous of fields) {
+                if (field===previous.field) continue;
+                const dx = Math.min(line.right,previous.right)-Math.max(line.left,previous.left);
+                const dy = Math.min(bottom,previous.bottom)-Math.max(top,previous.top);
+                excess = Math.max(excess,Math.min(dx,dy));
+            }
+            fields.push({left:line.left,right:line.right,top,bottom,field});
+        }
+    }
+    if (!main.textContent.trim() || !bar.textContent.trim() || !fields.length)
+        throw Error('Blank native view');
+    return excess;
+}"""
+
+
+NATIVE_FIELDS = """([layout, data]) => {
+    const main = document.querySelector('.layout');
+    const text = el=>el?.textContent.trim();
+    function equal(actual, expected, field) {
+        if (actual!==expected) throw Error(field+': expected '+JSON.stringify(expected)+', got '+JSON.stringify(actual));
+    }
+    const wiki = !!main.querySelector('.wiki-title');
+    equal(text(main.querySelector(wiki?'.wiki-title':'.value,.title')),data.value,'headline');
+    equal(text(main.querySelector(wiki?'.wiki-caption':'.description')),data.caption,'explanation');
+    if (document.querySelector('fieldnotes-check')) throw Error('Unescaped text became markup');
+    if (!document.querySelector('.view').textContent.includes(data.stamp)) throw Error('Missing date or time zone');
+    if (wiki) {
+        equal(main.querySelector('.wiki-title a')?.getAttribute('href'),data.article_url,'lead URL');
+        if (data.birth_year && !main.textContent.includes('Born '+data.birth_year)) throw Error('Missing birth year');
+        const links = main.querySelectorAll('.wiki-credit a');
+        equal(links.length,2,'source and licence links');
+        equal(links[0].getAttribute('href'),data.calendar_url || 'https://en.wikipedia.org/wiki/List_of_days_of_the_year','day URL');
+        equal(links[1].getAttribute('href'),'https://creativecommons.org/licenses/by-sa/4.0/','licence URL');
+        const rows = main.querySelectorAll('.wiki-secondary');
+        equal(rows.length,layout==='full'?data.rows.length:0,'secondary rows');
+        rows.forEach((row,i)=>{
+            const a=row.querySelector('a');
+            equal(text(a),data.rows[i].detail,'secondary text');
+            equal(a.getAttribute('href'),data.rows[i].url,'secondary URL');
+            if (!row.textContent.includes(data.rows[i].label)) throw Error('Missing secondary label');
+        });
+    } else {
+        const rows=main.querySelectorAll('tr');
+        equal(rows.length,data.rows.length,'table rows');
+        rows.forEach((row,i)=>{
+            equal(text(row.cells[0]),data.rows[i].label,'row label');
+            equal(text(row.cells[1]),data.rows[i].detail,'row detail');
+        });
+    }
+}"""

@@ -172,6 +172,15 @@ test('each anniversary rotates into the lead with its reference', async () => {
   assert.equal(seen.size,3);
 });
 
+test('anniversaries pick their eight-hour slot in the device time zone', async () => {
+  const selected=[1900,1950,2000].map(year=>({year,text:'Event in '+year,pages:[{titles:{normalized:'Event '+year}}]}));
+  const runInZone = zone => run('archive-day',{at:'2026-12-03T07:00:00Z',zone,respond:()=>({selected})});
+  const [london,tokyo] = await Promise.all([runInZone('Europe/London'),runInZone('Asia/Tokyo')]);
+  assert.equal(london.result.value,'1900');
+  assert.equal(tokyo.result.value,'2000');
+  assert.equal(tokyo.result.calendar_url,'https://en.wikipedia.org/wiki/Wikipedia:Selected_anniversaries/December_3');
+});
+
 test('Anthropic respects category, publication order and repetitive IPO notices', async () => {
   const security = await run('anthropic-news',{settings:{news_category:'Security'}});
   assert.match(security.result.caption,/Security/);
@@ -221,4 +230,23 @@ test('observances retain faith and location context and distinguish empty and un
   assert.equal(result.caption, 'Christian feast day · Example Town');
   assert.equal((await run(slug, {respond: () => ({holidays:[]})})).result.value, 'No observances listed');
   assert.equal((await run(slug, {respond: () => ({error:'busy'})})).result.value, 'Calendar unavailable');
+});
+
+test('location picker takes precedence, accepts zero, and preserves legacy coordinates', async () => {
+  for (const slug of ['weather-verdict', 'frizz-watch', 'dark-sky-window']) {
+    const collected = async settings => (await run(slug, {settings, respond: () => null})).requests[0];
+    assert.equal(await collected({location:'0, 0', latitude:20, longitude:30}), await collected({latitude:0, longitude:0}));
+    assert.notEqual(await collected({location:'0, 0'}), await collected({}));
+    assert.equal(await collected({location:'', latitude:40, longitude:-70}), await collected({latitude:40, longitude:-70}));
+    assert.equal(await collected({location:'51.5,-0.12'}), await collected({}));
+  }
+  const args = {at:'2026-12-11T00:00:00Z'};
+  const old = await run('meteor-shower-watch',{...args,settings:{latitude:-33,longitude:151}});
+  const picked = await run('meteor-shower-watch',{...args,settings:{location:'-33,151'}});
+  assert.deepEqual(JSON.parse(JSON.stringify(picked.result)),JSON.parse(JSON.stringify(old.result)));
+  for (const location of ['1,2,3','0,','100,0','0,-200','bad,1',{}]) {
+    const {result, requests} = await run('weather-verdict',{settings:{location}});
+    assert.equal(result.value,'Choose a location');
+    assert.equal(requests.length,0);
+  }
 });

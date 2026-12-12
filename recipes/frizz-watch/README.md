@@ -8,8 +8,7 @@ Check the dew point before you do your hair. Frizz Watch gives you a low, modera
 
 Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/frizz-watch.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
-- Latitude — default `51.5`
-- Longitude — default `-0.12`
+- Location — default `51.5,-0.12`
 - Personal sensitivity — default `standard`
 
 ## Listing and data
