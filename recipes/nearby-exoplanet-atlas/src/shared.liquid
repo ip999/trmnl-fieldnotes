@@ -1,0 +1,52 @@
+{% template native_screen %}
+{% assign planet = rows.first %}
+<style>
+.atlas-layout { container-type:size; }
+.atlas-body { width:100%; height:100%; display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items:center; gap:3%; }
+.atlas-figure { width:100%; height:100%; min-height:0; margin:0; }
+.atlas-figure svg { display:block; width:100%; height:100%; color:inherit; }
+.atlas-notes { display:flex; flex-direction:column; align-items:flex-start; gap:8px; min-width:0; }
+.atlas-notes a { color:inherit; }
+.atlas-name { overflow-wrap:anywhere; text-decoration:none; }
+@container (max-width: 470px) and (min-height: 290px) {
+  .atlas-body { grid-template-columns:1fr; grid-template-rows:minmax(0,1fr) auto; gap:2%; }
+  .atlas-notes { gap:4px; }
+}
+@container (max-height: 275px) {
+  .atlas-notes { gap:3px; }
+}
+</style>
+<div class="layout atlas-layout"><div class="atlas-body">
+  <figure class="atlas-figure">
+    <svg viewBox="0 0 240 242" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Host stars projected onto the Galactic plane, centred on the Sun. Outer ring 100 light-years.">
+      <g fill="none" stroke="currentColor" stroke-width="0.8">
+        <circle cx="120" cy="116" r="100"/><circle cx="120" cy="116" r="50" stroke-dasharray="2 3"/>
+        <path d="M17 116h206 M120 13v206" stroke-dasharray="1 4"/>
+      </g>
+      <path d="{{ planet.marks | escape }}" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"/>
+      <path d="M120 116 L{{ planet.x }} {{ planet.y }}" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <circle cx="{{ planet.x }}" cy="{{ planet.y }}" r="6" fill="white" stroke="black" stroke-width="2.2"/>
+      <circle cx="{{ planet.x }}" cy="{{ planet.y }}" r="2.2" fill="black"/>
+      <path d="M115 116h10 M120 111v10" stroke="white" stroke-width="3.5"/><path d="M115 116h10 M120 111v10" stroke="black" stroke-width="1.7"/>
+      <g font-family="Arial,sans-serif" font-size="11" fill="currentColor">
+        <text x="120" y="11" text-anchor="middle">Toward Galactic centre →</text>
+        <text x="120" y="233" text-anchor="middle">+ Sun · ◎ host · rings 50 / 100 ly</text>
+      </g>
+    </svg>
+  </figure>
+  <div class="atlas-notes">
+    <span class="label lg:label--large"><span>{{ planet.discovery | escape }}</span></span>
+    {% if view == 'full' %}
+      <a class="value value--large lg:value--xlarge lg:portrait:value--large atlas-name" href="{{ article_url | escape }}">{{ value | escape }}</a>
+      <span class="description description--xlarge lg:description--xxlarge">{{ caption | escape }}</span>
+    {% else %}
+      <a class="value value--small lg:value--base lg:portrait:value--small atlas-name" href="{{ article_url | escape }}">{{ value | escape }}</a>
+      <span class="description description--large lg:description--xlarge">{{ caption | escape }}</span>
+    {% endif %}
+    <span class="label {% if view == 'full' %}label--large lg:label--xlarge{% else %}lg:label--large{% endif %}"><span>{{ planet.distance | escape }} · {{ planet.height | escape }}</span></span>
+    {% if planet.radius != blank %}<span class="label lg:label--large"><span>{{ planet.radius | escape }}</span></span>{% endif %}
+    <span class="label label--small"><span><a href="{{ article_url | escape }}">NASA Exoplanet Archive</a></span></span>
+  </div>
+</div></div>
+<div class="title_bar"><span class="title">{% if view == 'full' %}Nearby Exoplanet Atlas{% else %}Exoplanet Atlas{% endif %}</span><span class="instance">{{ stamp | escape }}</span></div>
+{% endtemplate %}

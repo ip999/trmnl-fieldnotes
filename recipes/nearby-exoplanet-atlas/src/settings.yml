@@ -1,0 +1,21 @@
+name: Nearby Exoplanet Atlas
+strategy: static
+static_data: '{}'
+refresh_interval: 360
+no_screen_padding: 'no'
+dark_mode: 'no'
+custom_fields:
+- keyname: author_bio
+  name: About this recipe
+  field_type: author_bio
+  description: 'How long would a year last on another world? Meet a different planet
+    each day, all within 100 light-years of the Sun. Find its star on a map of our
+    Galactic neighbourhood and see how far it lies above or below us. The atlas carries
+    493 confirmed planets from the NASA Exoplanet Archive. Source: NASA Exoplanet
+    Archive.'
+  learn_more_url: https://exoplanetarchive.ipac.caltech.edu/
+  github_url: https://github.com/ip999/trmnl-fieldnotes
+  category: nature,education
+description: One world within 100 light-years
+serverless_language: node
+framework_version: 3.4.7
