@@ -33,7 +33,7 @@ async function run(input) {
 
 async function observe(c) {
   const parts = new Intl.DateTimeFormat('en', {
-    timeZone: c.zone, month: '2-digit', day: '2-digit'
+    timeZone: c.zone, month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23'
   }).formatToParts(c.now);
   const calendar = Object.fromEntries(parts.map(part => [part.type, part.value]));
   const url = 'https://en.wikipedia.org/api/rest_v1/feed/onthisday/selected/' + calendar.month + '/' + calendar.day;
@@ -46,7 +46,7 @@ async function observe(c) {
     .sort((a, b) => a.year - b.year);
   if (!items.length) return unavailable();
   const sample = [...new Set([items[0], items[Math.floor(items.length / 2)], items.at(-1)])];
-  const selected = sample[Math.floor(c.now.getUTCHours() / 8) % sample.length];
+  const selected = sample[Math.floor(Number(calendar.hour) / 8) % sample.length];
   const clean = event => event.text.replace(/\s*\([^()]{0,80}\bpictured\b[^()]{0,80}\)/gi, '').trim();
   const link = event => 'https://en.wikipedia.org/wiki/' + encodeURIComponent(event.pages[0].titles.normalized.replaceAll(' ', '_'));
   const others = sample.filter(event => event !== selected);
@@ -56,5 +56,7 @@ async function observe(c) {
   }), c.date(c.now));
   result.rows.forEach((row, index) => { row.url = link(others[index]); });
   result.article_url = link(selected);
+  const month = new Intl.DateTimeFormat('en', {timeZone:c.zone, month:'long'}).format(c.now);
+  result.calendar_url = 'https://en.wikipedia.org/wiki/Wikipedia:Selected_anniversaries/' + month + '_' + Number(calendar.day);
   return result;
 }

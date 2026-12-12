@@ -13,7 +13,7 @@ function iso(date) { return new Date(date).toISOString().slice(0,10); }
 function board(value, caption, rows, stamp) {
   return {value: String(value), caption, rows: rows.map(([label, detail]) => ({label, detail: String(detail)})), stamp};
 }
-async function run(input) {
+async function runAtLocation(input) {
   const settings = input?.trmnl?.plugin_settings?.custom_fields_values || {};
   try {
     const now = new Date();
@@ -85,4 +85,20 @@ async function observe(c) {
   });
   const now = dewPoint(hours[0]);
   return board(band(now)+' frizz risk','Dew point '+now.toFixed(1)+'°C at '+c.time(hours[0].at),periods,'Peak per 8-hour block · '+c.zone);
+}
+
+// TRMNL's location picker sends a comma-separated pair. Older installs have two numeric fields.
+async function run(input) {
+  const trmnl = input?.trmnl || {};
+  const plugin = trmnl.plugin_settings || {};
+  const settings = plugin.custom_fields_values || {};
+  if (settings.location == null || settings.location === '') return runAtLocation(input);
+  const pair = typeof settings.location === 'string' ? settings.location.split(',').map(part => part.trim()) : [];
+  if (pair.length !== 2 || pair.some(part => !part || !Number.isFinite(Number(part)))
+      || Math.abs(Number(pair[0])) > 90 || Math.abs(Number(pair[1])) > 180) {
+    return board('Choose a location', 'Open the recipe settings and choose a place on the map.', [], 'Location needed');
+  }
+  return runAtLocation({ ...input, trmnl: { ...trmnl, plugin_settings: { ...plugin,
+    custom_fields_values: { ...settings, latitude: pair[0], longitude: pair[1] }
+  }}});
 }

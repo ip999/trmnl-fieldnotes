@@ -2,7 +2,7 @@ name: Today’s Observances
 strategy: static
 static_data: '{}'
 refresh_interval: 360
-no_screen_padding: 'yes'
+no_screen_padding: 'no'
 dark_mode: 'no'
 custom_fields:
 - keyname: author_bio
@@ -15,3 +15,5 @@ custom_fields:
   github_url: https://github.com/ip999/trmnl-fieldnotes
   category: calendar,discovery
 description: What’s being marked today?
+serverless_language: node
+framework_version: 3.4.7

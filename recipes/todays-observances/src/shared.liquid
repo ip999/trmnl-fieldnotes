@@ -1,0 +1,28 @@
+{% template native_screen %}
+<style>
+  .wiki-clamp { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; max-width: 100%; }
+  .wiki-title { -webkit-line-clamp: 2; }
+  .wiki-caption { -webkit-line-clamp: 4; }
+  .screen--lg .wiki-caption { -webkit-line-clamp: 5; }
+  .wiki-secondary { -webkit-line-clamp: 2; }
+  .wiki-article a { color: inherit; }
+  .wiki-title a { text-decoration: none; }
+</style>
+<div class="layout layout--col layout--left gap--small wiki-article">
+  {% if birth_year %}<span class="label lg:label--large">Born {{ birth_year | escape }}</span>{% endif %}
+  {% if view == 'full' %}
+    {% assign title_size = 'value value--large lg:value--xxlarge lg:portrait:value--xlarge' %}
+    {% assign description_size = 'description description--large lg:description--xlarge lg:portrait:description--large' %}
+  {% else %}
+    {% assign title_size = 'value value--small lg:value--large lg:portrait:value--base' %}
+    {% assign description_size = 'description description--large lg:description--large lg:portrait:description--base' %}
+  {% endif %}
+  <div class="{{ title_size }} wiki-clamp wiki-title" data-clamp="2">{% if article_url %}<a href="{{ article_url | escape }}">{{ value | escape }}</a>{% else %}{{ value | escape }}{% endif %}</div>
+  <div class="{{ description_size }} wiki-clamp wiki-caption" data-clamp="4" data-clamp-lg="5">{{ caption | escape }}</div>
+  {% if view == 'full' %}{% for row in rows limit:2 %}
+    <div class="label lg:label--large wiki-clamp wiki-secondary" data-clamp="2">{{ row.label | escape }} · <a href="{{ row.url | escape }}">{{ row.detail | escape }}</a></div>
+  {% endfor %}{% endif %}
+  <div class="label label--small lg:label--base wiki-credit"><a href="{{ calendar_url | default: 'https://en.wikipedia.org/wiki/List_of_days_of_the_year' | escape }}">Wikipedia contributors</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></div>
+</div>
+<div class="title_bar"><span class="title">{% if 'todays-observances' == 'todays-observances' and view != 'full' %}Observances{% else %}Today’s Observances{% endif %}</span><span class="instance">{{ stamp | escape }}</span></div>
+{% endtemplate %}

@@ -2,7 +2,7 @@ name: Should I Head Out?
 strategy: static
 static_data: '{}'
 refresh_interval: 60
-no_screen_padding: 'yes'
+no_screen_padding: 'no'
 dark_mode: 'no'
 custom_fields:
 - keyname: author_bio
@@ -15,20 +15,11 @@ custom_fields:
   learn_more_url: https://api.met.no/weatherapi/locationforecast/2.0/documentation
   github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/weather-verdict
   category: environment,life
-- keyname: latitude
-  name: Latitude
-  field_type: number
-  default: '51.5'
-  min: -90
-  max: 90
-  step: 0.001
-- keyname: longitude
-  name: Longitude
-  field_type: number
-  default: '-0.12'
-  min: -180
-  max: 180
-  step: 0.001
+- keyname: location
+  name: Location
+  field_type: lat_lon
+  default: 51.5,-0.12
+  description: Choose a place on the map. The example is central London.
 - keyname: focus
   name: Lead question
   field_type: select
@@ -39,3 +30,5 @@ custom_fields:
   - Layers
   - Jog
 description: Do I need an umbrella?
+serverless_language: node
+framework_version: 3.4.7

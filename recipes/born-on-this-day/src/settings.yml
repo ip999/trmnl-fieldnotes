@@ -2,7 +2,7 @@ name: Born on This Day
 strategy: static
 static_data: '{}'
 refresh_interval: 120
-no_screen_padding: 'yes'
+no_screen_padding: 'no'
 dark_mode: 'no'
 custom_fields:
 - keyname: author_bio
@@ -16,3 +16,5 @@ custom_fields:
   github_url: https://github.com/ip999/trmnl-fieldnotes
   category: education,discovery
 description: Who shares today’s birthday?
+serverless_language: node
+framework_version: 3.4.7
