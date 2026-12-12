@@ -19,6 +19,9 @@ WIKI_RECIPES = {'archive-day', 'born-on-this-day', 'todays-observances'}
 UTILITY_RECIPES = {'weather-verdict', 'dark-sky-window', 'frizz-watch', 'grid-window', 'meteor-shower-watch'}
 LOCATION_PICKER = {'weather-verdict', 'frizz-watch', 'dark-sky-window', 'meteor-shower-watch'}
 LISTINGS = {
+    'the-space-race': ('Orbital launches, year on year', 'education,discovery'),
+    'nearby-exoplanet-atlas': ('One world within 100 light-years', 'nature,education'),
+    'asteroid-census': ('How many asteroids have we found?', 'nature,education'),
     'meteor-shower-watch': ('A dark hour for the next shower', 'nature,environment'),
     'did-you-know': ('One good fact a day', 'education,nature'),
     'learn-ai': ('An AI idea a day', 'education,programming'),
@@ -45,6 +48,7 @@ def fields(slug):
     if slug in LOCATION_PICKER:
         result = [field('location', 'Location', '51.5,-0.12', 'lat_lon', description='Choose a place on the map. The example is central London.')]
     extra = {
+        'asteroid-census':[field('history','Chart history','2000','select',options=[{'Since 2000':'2000'},{'Last ten years':'decade'}])],
         'frizz-watch':[field('sensitivity','Personal sensitivity','standard','select',options=['Sensitive','Standard','Tolerant'])],
         'dark-sky-window':[field('cloud_limit','Maximum hourly cloud cover (%)',35,'number',min=0,max=100)],
         'anthropic-news':[field('news_category','Newsroom category','all','select',options=['All','Announcements','Partnerships','Safeguards','Security','Product','Policy'])],
@@ -101,16 +105,21 @@ def build():
         out=folder/'src'
         out.mkdir(parents=True,exist_ok=True)
         native = None
-        if slug in WIKI_RECIPES:
+        if slug in {'nearby-exoplanet-atlas','asteroid-census','the-space-race'}:
+            native = SRC/'features'/f'{slug}.native.liquid'
+        elif slug in WIKI_RECIPES:
             native = SRC/'features/wiki.native.liquid'
         elif slug in UTILITY_RECIPES:
             native = SRC/'features/utility.native.liquid'
         config=dict(name=title,strategy='static',static_data='{}',refresh_interval=int(interval),no_screen_padding='yes',dark_mode='no',custom_fields=[dict(keyname='author_bio',name='About this recipe',field_type='author_bio',description=blurb+' Source: '+credit+'.',learn_more_url=url,github_url='https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/'+slug)]+fields(slug))
         if slug in LISTINGS:
             config['description'], config['custom_fields'][0]['category'] = LISTINGS[slug]
+            if slug in {'the-space-race','nearby-exoplanet-atlas','asteroid-census'} and len(config['description']) > 35:
+                raise ValueError(f'{slug}: listing descriptions must be 35 characters or fewer')
         if native:
             config.update(no_screen_padding='no', serverless_language='node', framework_version='3.4.7')
-        if slug in {'born-on-this-day', 'todays-observances', 'meteor-shower-watch'}:
+        if slug in {'born-on-this-day','todays-observances','meteor-shower-watch',
+                    'the-space-race','nearby-exoplanet-atlas','asteroid-census'}:
             config['custom_fields'][0]['github_url'] = 'https://github.com/ip999/trmnl-fieldnotes'
         if slug in FEATURED_DECKS:
             config.update(no_screen_padding='no', serverless_language='node', framework_version='3.4.7')
@@ -141,6 +150,9 @@ def build():
             notice='/*\n'+license_file.read_text()+'\n*/\n'
             extra+=notice+f'const {symbol} = (() => {{ const module = {{exports: {{}}}}; const exports=module.exports;\n'+(directory/script).read_text()+'\nreturn module.exports; })();\n'
         transform=extra+'\n'.join(p.read_text() for p in code)
+        if slug == 'nearby-exoplanet-atlas':
+            transform = ('async function run(input) {\nconst planets = ' + (SRC/'nearby-planets.json').read_text()
+                         + ';\n' + logic.read_text() + '\nreturn atlas(new Date(), input?.trmnl?.user?.time_zone_iana || "UTC", planets);\n}\n')
         if slug in LOCATION_PICKER:
             transform = transform.replace('async function run(input)', 'async function runAtLocation(input)', 1)
             transform += '\n' + (SRC/'location-picker.js').read_text()
@@ -159,9 +171,13 @@ def build():
         (folder/'icon.svg').write_text(glyph)
         for layout in LAYOUTS:
             if native:
+                chart_arg = 'chart: chart, ' if slug == 'asteroid-census' else ''
                 view = ('{% render "native_screen", value: value, caption: caption, rows: rows, stamp: stamp, '
+                        + chart_arg +
                         'article_url: article_url, calendar_url: calendar_url, birth_year: birth_year, '
                         'view: "' + layout + '" %}')
+                if slug == 'the-space-race':
+                    view = view.replace('value: value,', 'chart: chart, value: value,')
                 (out/f'{layout}.liquid').write_text(view + '\n')
                 continue
             if slug in FEATURED_DECKS:
@@ -215,9 +231,18 @@ def build():
             with (folder/'README.md').open('a') as doc:
                 card_index(cards,folder/'CARDS.md')
                 doc.write(f'\n## Daily cards\n\nAll {len(cards)} cards include their full explanation and a source on the same screen. A personal shuffle advances by local calendar date, on the next refresh. Every card appears once per cycle before the deck reshuffles. A missed day advances the sequence. Card numbers stay fixed for reference. Choose Published order to read the numbered sequence.\n\n[Browse all {len(cards)} cards and sources](CARDS.md).\n')
-        if slug=='meteor-shower-watch':
+        if slug=='nearby-exoplanet-atlas':
             with (folder/'README.md').open('a') as doc:
-                doc.write((SRC/'features/meteor-shower-watch.md').read_text())
+                doc.write('\n[Map key, data selection and scientific credits](SOURCES.md)\n')
+        if slug in {'the-space-race','nearby-exoplanet-atlas','asteroid-census'}:
+            readme = folder/'README.md'
+            readme.write_text(readme.read_text().replace(f'https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/{slug}.zip', f'../../dist/{slug}.zip?raw=true'))
+        if slug in {'meteor-shower-watch','the-space-race'}:
+            with (folder/'README.md').open('a') as doc:
+                doc.write((SRC/'features'/f'{slug}.md').read_text())
+        if slug=='asteroid-census':
+            with (folder/'README.md').open('a') as doc:
+                doc.write('\n## Reading the census\n\nThe solid line counts all known near-Earth asteroids. The dashed line counts the subset estimated to be about 140 metres or larger. Each line uses the latest observation available at the start of each quarter, plus the first and last dates on the chart. The date shown is the most recent discovery in the source series. For the year-over-year change, the comparison date is the last published observation on or before the anniversary. CNEOS estimates sizes from brightness when a measured diameter is unavailable. Data come from the [CNEOS cumulative discovery series](https://cneos.jpl.nasa.gov/stats/nea_vs_time.json), with discovery records from the Minor Planet Center.\n')
         index.append(dict(slug=slug,title=title,query=query))
     (ROOT/'tools/index.json').write_text(json.dumps(index,indent=2)+'\n')
 if __name__=='__main__': build()

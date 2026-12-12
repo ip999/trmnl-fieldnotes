@@ -32,7 +32,12 @@ async function check({slug}) {
       }else{
         const res=await realFetch(url,options);
         if(!res.ok){console.error(slug,res.status,new URL(url).hostname);throw Error(res.status);}
-        payload=slug.endsWith('-news')?await res.text():await res.json();
+        payload=slug.endsWith('-news') || slug==='the-space-race'?await res.text():await res.json();
+        if(slug==='the-space-race'){
+          const headers={'content-range':res.headers.get('content-range'),'last-modified':res.headers.get('last-modified')};
+          fixture.calls.push({url,payload,status:res.status,headers});
+          return {ok:res.ok,status:res.status,headers:res.headers,text:async()=>payload};
+        }
       }
       fixture.calls.push({url,payload});
       return {ok:true,text:async()=>payload,json:async()=>payload};
@@ -40,7 +45,7 @@ async function check({slug}) {
     const hit=fixture.calls.find(q=>q.url===url);
     if(!hit)throw Error('URL not in fixture '+url);
     index++;
-    return {ok:true,text:async()=>hit.payload,json:async()=>structuredClone(hit.payload)};
+    return {ok:true,status:hit.status || 200,headers:{get:key=>hit.headers?.[key]},text:async()=>hit.payload,json:async()=>structuredClone(hit.payload)};
   }
   const math=Object.create(Math);
   math.random=()=>0.125; // Stable demo installation seed for screenshot and replay.

@@ -158,5 +158,20 @@
     "slug": "meteor-shower-watch",
     "title": "Meteor Shower Watch",
     "query": "meteor showers"
+  },
+  {
+    "slug": "asteroid-census",
+    "title": "Asteroid Census",
+    "query": "asteroid census"
+  },
+  {
+    "slug": "nearby-exoplanet-atlas",
+    "title": "Nearby Exoplanet Atlas",
+    "query": "exoplanet"
+  },
+  {
+    "slug": "the-space-race",
+    "title": "The Space Race",
+    "query": "orbital launches"
   }
 ]

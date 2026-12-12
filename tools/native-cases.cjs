@@ -57,6 +57,22 @@ async function nativeCases(slug, dir, engine, fixture, execute, input, normal, o
   if (slug==='weather-verdict') {
     for (const focus of ['laundry','layers','jog']) await add(focus,{settings:{focus}});
   }
+  if (slug==='asteroid-census') {
+    assert.equal(normal.value,'43,402');
+    assert.equal(normal.stamp,'10 Dec 2026');
+    assert.deepEqual(Array.from(normal.rows,r=>r.detail),['11,740','883']);
+    // The source's January 2000, 2010, 2020 and 2026 counts on a 50,000-object scale.
+    for (const [key,counts] of [['all',[879,6698,21998,40645]],['large',[759,4266,8838,11453]]]) {
+      const points=normal.chart[key].split(' ').map(point=>point.split(',').map(Number));
+      for (const [i,quarter] of [0,40,80,104].entries()) {
+        assert.equal(points[quarter][1],Math.round(1000*(1-counts[i]/50000)));
+      }
+    }
+    const decade=await add('last ten years',{settings:{history:'decade'}});
+    assert.notEqual(decade.chart.start,normal.chart.start);
+    assert.equal(decade.value,normal.value);
+    await add('incomplete source',{network:async()=>({ok:true,json:async()=>[{},[]]})});
+  }
   if (slug==='frizz-watch') {
     for (const sensitivity of ['sensitive','tolerant']) await add(sensitivity,{settings:{sensitivity}});
     const humid = await add('humid forecast over midnight',{network:async url=>{

@@ -1,0 +1,24 @@
+{% template native_screen %}
+{% if view == 'full' %}{% assign size = 'value value--large lg:value--xlarge lg:portrait:value--large' %}{% assign space = 'gap--medium' %}
+{% elsif view == 'half_vertical' %}{% assign size = 'value value--small lg:value--base lg:portrait:value--large' %}{% assign space = 'gap--small' %}
+{% else %}{% assign size = 'title title--large lg:title--xlarge lg:portrait:title--large' %}{% assign space = 'gap--xsmall' %}{% endif %}
+<div class="layout layout--col layout--left {{ space }} lg:pt--4">
+  <span class="label label--small lg:label--base">Worldwide orbital launches</span>
+  <span class="{{ size }}">{{ value | escape }}</span>
+  <span class="description lg:description--large">{{ caption | escape }}</span>
+  {% if chart %}
+    <div class="w--full grow flex flex--col gap--xsmall">
+      <span class="label label--small w--full text--left">{{ chart.top }} attempts</span>
+      <svg class="w--full grow" viewBox="0 0 400 100" preserveAspectRatio="none" role="img" aria-label="Cumulative worldwide orbital launch attempts, January to {{ stamp | escape }}" style="min-height:0;height:0;overflow:visible">
+        <path d="M0 0V100H400 M0 50H400" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1" vector-effect="non-scaling-stroke"/>
+        <polyline points="{{ chart.previous_line | escape }}" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>
+        <polyline points="{{ chart.current_line | escape }}" fill="none" stroke="currentColor" stroke-width="3" vector-effect="non-scaling-stroke"/>
+      </svg>
+      <div class="flex flex--row flex--between w--full"><span class="label label--small">1 Jan</span><span class="label label--small">{{ stamp | escape }} UTC</span></div>
+      <span class="description">━ {{ chart.year }} · {{ chart.current_total }} &nbsp; ┄ {{ chart.previous }} · {{ chart.previous_total }}</span>
+    </div>
+  {% endif %}
+<span class="label label--small"><a style="color:inherit" href="https://planet4589.org/space/gcat/">J. McDowell · GCAT</a></span>
+</div>
+<div class="title_bar"><span class="title">The Space Race</span></div>
+{% endtemplate %}

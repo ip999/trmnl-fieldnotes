@@ -134,6 +134,21 @@ NATIVE_FIELDS = """([layout, data, slug]) => {
     function equal(actual, expected, field) {
         if (actual!==expected) throw Error(field+': expected '+JSON.stringify(expected)+', got '+JSON.stringify(actual));
     }
+    if (slug==='the-space-race') {
+        equal(text(main.children[1]), data.value, 'launch count');
+        equal(text(main.children[2]), data.caption, 'comparison');
+        const svg=main.querySelector('svg');
+        equal(!!svg,!!data.chart,'launch chart');
+        if (svg) {
+            const lines=svg.querySelectorAll('polyline');
+            equal(lines.length,2,'launch series');
+            equal(lines[0].getAttribute('points'),data.chart.previous_line,'previous year');
+            equal(lines[1].getAttribute('points'),data.chart.current_line,'current year');
+            const rect=svg.getBoundingClientRect();
+            if (rect.width<100 || rect.height<18) throw Error('Launch chart has insufficient space');
+        }
+        return;
+    }
     const wiki = !!main.querySelector('.wiki-title');
     function clamped(el) {
         return el?.closest('[data-clamp]') || el?.querySelector('[data-clamp]');
@@ -150,7 +165,30 @@ NATIVE_FIELDS = """([layout, data, slug]) => {
     equal(field(main.querySelector(wiki?'.wiki-caption':'.description')),data.caption,'explanation');
     if (document.querySelector('fieldnotes-check')) throw Error('Unescaped text became markup');
     if (!document.querySelector('.view').textContent.includes(data.stamp)) throw Error('Missing date or time zone');
-    if (wiki) {
+    if (slug==='nearby-exoplanet-atlas') {
+        equal(main.querySelector('.atlas-name').getAttribute('href'),data.article_url,'archive link');
+        const plot=main.querySelector('.atlas-figure svg');
+        if (!plot || plot.getBoundingClientRect().height<55 || !plot.querySelector('path[d^="M"]')) throw Error('Missing Galactic map');
+        for (const key of ['distance','height','radius','discovery']) {
+            if (data.rows[0][key] && !main.textContent.includes(data.rows[0][key])) throw Error('Missing planet measurement: '+key);
+        }
+        return;
+    }
+    if (slug==='asteroid-census') {
+        const svg=main.querySelector('svg');
+        equal(!!svg,!!data.chart,'discovery chart');
+        if (svg) {
+            const lines=svg.querySelectorAll('polyline');
+            equal(lines.length,2,'census series');
+            equal(lines[0].getAttribute('points'),data.chart.all,'all known');
+            equal(lines[1].getAttribute('points'),data.chart.large,'140-m group');
+            const graph=svg.getBoundingClientRect(), next=svg.nextElementSibling.getBoundingClientRect();
+            if (graph.width<100 || graph.height<18 || graph.bottom>next.top+1) throw Error('Census chart does not fit');
+            for (const row of data.rows) {
+                if (['full','half_vertical'].includes(layout) && !main.textContent.includes(row.detail)) throw Error('Missing census statistic');
+            }
+        }
+    } else if (wiki) {
         if (layout==='full' && ((slug==='born-on-this-day' && data.value.length>32) ||
                                (slug==='todays-observances' && data.value.length>40))) {
             equal(text(main.querySelector('.wiki-title')),data.value,'complete full-screen name');
