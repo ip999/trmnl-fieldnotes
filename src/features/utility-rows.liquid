@@ -1,0 +1,3 @@
+    <table class="{{ table }}">
+      <tbody>{% for row in rows %}<tr><td><span class="{{ row_size }}">{{ row.label | escape }}</span></td><td class="text--right"><span class="{{ row_size }} text--bold">{{ row.detail | escape }}</span></td></tr>{% endfor %}</tbody>
+    </table>

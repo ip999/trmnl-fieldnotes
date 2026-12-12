@@ -194,6 +194,11 @@ def build():
             (out/'shared.liquid').write_text(shared)
         elif native:
             shared = native.read_text().replace('__TITLE__', title).replace('__SLUG__', slug).replace('__CREDIT__', credit)
+            if slug in UTILITY_RECIPES:
+                rows = (SRC/'features/utility-rows.liquid').read_text().rstrip()
+                if slug == 'frizz-watch':
+                    rows = (SRC/'features/frizz-watch-rows.liquid').read_text().rstrip().replace('__WIDE_ROWS__', rows)
+                shared = shared.replace('__UTILITY_ROWS__', rows)
             (out/'shared.liquid').write_text(shared)
         archive_files = ['settings.yml', 'transform.js'] + [layout + '.liquid' for layout in LAYOUTS]
         if slug in FEATURED_DECKS or native:

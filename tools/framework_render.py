@@ -118,7 +118,7 @@ NATIVE_BOUNDS = """() => {
 }"""
 
 
-NATIVE_FIELDS = """([layout, data]) => {
+NATIVE_FIELDS = """([layout, data, slug]) => {
     const main = document.querySelector('.layout');
     const text = el=>el?.textContent.trim();
     function equal(actual, expected, field) {
@@ -144,6 +144,29 @@ NATIVE_FIELDS = """([layout, data]) => {
             equal(a.getAttribute('href'),data.rows[i].url,'secondary URL');
             if (!row.textContent.includes(data.rows[i].label)) throw Error('Missing secondary label');
         });
+    } else if (slug==='frizz-watch' && ['half_vertical','quadrant'].includes(layout)) {
+        const blocks = [...main.querySelectorAll('.frizz-block')];
+        equal(blocks.length,data.rows.length,'forecast blocks');
+        const compact = layout==='quadrant' && !document.querySelector('.screen--lg');
+        blocks.forEach((block,i)=>{
+            const visible = block.getClientRects().length>0;
+            equal(visible,!compact || i===0,'block visibility');
+            const [label,detail] = block.children;
+            equal(text(label),data.rows[i].label,'forecast time range');
+            equal(text(detail),data.rows[i].detail,'forecast risk and dew point');
+            if (!visible) return;
+            const lines = [label,detail].map(el=>{
+                const range = document.createRange();
+                range.selectNodeContents(el);
+                const rects = [...range.getClientRects()].filter(rect=>rect.width && rect.height);
+                equal(rects.length,1,'forecast field line count');
+                return rects[0];
+            });
+            if (lines[1].top<lines[0].bottom-1) throw Error('Forecast reading must sit below its time range');
+        });
+        for (const el of [main.lastElementChild,document.querySelector('.title_bar .title')]) {
+            if (!el.getBoundingClientRect().height || !text(el)) throw Error('Hidden source or title');
+        }
     } else {
         const rows=main.querySelectorAll('tr');
         equal(rows.length,data.rows.length,'table rows');

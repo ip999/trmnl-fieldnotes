@@ -26,9 +26,20 @@
   {% if caption != blank %}<span class="{{ body }}">{{ caption | escape }}</span>{% endif %}
   {% if rows.size > 0 %}
     {% if view == 'full' %}{% assign row_size = 'description description--large lg:description--xlarge lg:portrait:description--large' %}{% else %}{% assign row_size = 'description lg:description--large lg:portrait:description--base' %}{% endif %}
+    {% if view == 'half_vertical' or view == 'quadrant' %}
+      <div class="flex flex--col gap--small">
+        {% for row in rows %}
+          <div class="frizz-block {% if view == 'quadrant' and forloop.index > 1 %}hidden lg:flex{% else %}flex{% endif %} flex--col flex--left">
+            <span class="{{ row_size }}">{{ row.label | escape }}</span>
+            <span class="{{ row_size }} text--bold">{{ row.detail | escape }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
     <table class="{{ table }}">
       <tbody>{% for row in rows %}<tr><td><span class="{{ row_size }}">{{ row.label | escape }}</span></td><td class="text--right"><span class="{{ row_size }} text--bold">{{ row.detail | escape }}</span></td></tr>{% endfor %}</tbody>
     </table>
+    {% endif %}
   {% endif %}
   <span class="description lg:description--large lg:portrait:description--base">MET Norway{% if stamp != blank %} · {{ stamp | escape }}{% endif %}</span>
 </div>

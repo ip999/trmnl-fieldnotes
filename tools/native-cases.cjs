@@ -50,6 +50,17 @@ async function nativeCases(slug, dir, engine, fixture, execute, input, normal, o
   }
   if (slug==='frizz-watch') {
     for (const sensitivity of ['sensitive','tolerant']) await add(sensitivity,{settings:{sensitivity}});
+    const humid = await add('humid forecast over midnight',{network:async url=>{
+      const payload = await (await replay(url)).json();
+      payload.properties.timeseries.forEach((hour,i)=>{
+        const details = hour.data.instant.details;
+        details.air_temperature = i<8 ? 16 : 21;
+        details.relative_humidity = 100;
+      });
+      return {ok:true,json:async()=>payload};
+    }});
+    assert.equal(humid.rows[0].label,'3 Dec 22:00–4 Dec 06:00');
+    assert.deepEqual(Array.from(humid.rows,row=>row.detail),['Moderate · 16.0°C','High · 21.0°C','High · 21.0°C']);
   }
   if (slug==='dark-sky-window') await add('clear sky required',{settings:{cloud_limit:0}});
   if (slug==='meteor-shower-watch') {
