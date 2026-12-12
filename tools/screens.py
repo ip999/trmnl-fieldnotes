@@ -56,7 +56,7 @@ def main():
                             for variant in variants:
                                 set_view(framed,layout,model,portrait,variant['layouts'][layout],settings['no_screen_padding']=='yes')
                                 try:
-                                    framed.evaluate(NATIVE_FIELDS,[layout,variant['data']])
+                                    framed.evaluate(NATIVE_FIELDS,[layout,variant['data'],slug])
                                     overflow=framed.evaluate(NATIVE_BOUNDS)
                                 except Exception as exc:
                                     raise AssertionError((slug,variant['name'],layout,model,portrait)) from exc

@@ -8,6 +8,7 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = '3.4.7'
 DIGEST = '2258bcc915e52fb9dbb2c23b43316540893289c3525685197121cd68f414cf65'
+JS_DIGEST = 'ad61b85f49d3da2ed37397f53eacdea9d5a88876fadb315281b36d7e211907e5'
 LAYOUTS = {'full': '', 'half_horizontal': '1Tx1B', 'half_vertical': '1Lx1R', 'quadrant': '2x2'}
 DEVICE = {'og': 'screen--og screen--md screen--density-1x screen--1bit',
           'v2': 'screen--v2 screen--lg screen--density-2x screen--4bit'}
@@ -37,6 +38,13 @@ def framework_page(browser):
 
 
 def set_view(page, layout, model, portrait, html, no_bleed):
+    wiki = 'wiki-title' in html
+    if wiki and not page.evaluate("typeof window.terminalize === 'function'"):
+        runtime = asset(f'https://trmnl.com/js/{VERSION}/plugins.min.js.gz', f'framework-{VERSION}.js.gz')
+        if hashlib.sha256(runtime).hexdigest() != JS_DIGEST:
+            raise ValueError('Framework JavaScript does not match the pinned release')
+        page.evaluate("window.__TRMNL_FRAMEWORK_BUILD__ = true; window.__TRMNL_FRAMEWORK_PARENT_TERMINALIZE__ = false")
+        page.add_script_tag(content=gzip.decompress(runtime).decode())
     view = f'<div class="view view--{layout}">{html}</div>'
     if LAYOUTS[layout]:
         view = f'<div class="mashup mashup--{LAYOUTS[layout]}">{view}</div>'
@@ -46,6 +54,8 @@ def set_view(page, layout, model, portrait, html, no_bleed):
         document.body.getBoundingClientRect();
         await document.fonts.ready;
     }""", [classes, view])
+    if wiki:
+        page.evaluate("() => window.terminalize()")
 
 
 # Check the actual line boxes. A clipped card can pass an outer-element bounds check.
@@ -125,11 +135,26 @@ NATIVE_FIELDS = """([layout, data, slug]) => {
         if (actual!==expected) throw Error(field+': expected '+JSON.stringify(expected)+', got '+JSON.stringify(actual));
     }
     const wiki = !!main.querySelector('.wiki-title');
-    equal(text(main.querySelector(wiki?'.wiki-title':'.value,.title')),data.value,'headline');
-    equal(text(main.querySelector(wiki?'.wiki-caption':'.description')),data.caption,'explanation');
+    function clamped(el) {
+        return el?.closest('[data-clamp]') || el?.querySelector('[data-clamp]');
+    }
+    function field(el) {
+        const clamp=clamped(el);
+        if (!clamp) return text(el);
+        const original=clamp.getAttribute('data-clamp-original');
+        if (clamp.getBoundingClientRect().width && !original) throw Error('Native clamp did not run');
+        if (original && !text(clamp)) throw Error('Native clamp hid an entire field');
+        return original || text(el);
+    }
+    equal(field(main.querySelector(wiki?'.wiki-title':'.value,.title')),data.value,'headline');
+    equal(field(main.querySelector(wiki?'.wiki-caption':'.description')),data.caption,'explanation');
     if (document.querySelector('fieldnotes-check')) throw Error('Unescaped text became markup');
     if (!document.querySelector('.view').textContent.includes(data.stamp)) throw Error('Missing date or time zone');
     if (wiki) {
+        if (layout==='full' && ((slug==='born-on-this-day' && data.value.length>32) ||
+                               (slug==='todays-observances' && data.value.length>40))) {
+            equal(text(main.querySelector('.wiki-title')),data.value,'complete full-screen name');
+        }
         equal(main.querySelector('.wiki-title a')?.getAttribute('href'),data.article_url,'lead URL');
         if (data.birth_year && !main.textContent.includes('Born '+data.birth_year)) throw Error('Missing birth year');
         const links = main.querySelectorAll('.wiki-credit a');
@@ -137,12 +162,20 @@ NATIVE_FIELDS = """([layout, data, slug]) => {
         equal(links[0].getAttribute('href'),data.calendar_url || 'https://en.wikipedia.org/wiki/List_of_days_of_the_year','day URL');
         equal(links[1].getAttribute('href'),'https://creativecommons.org/licenses/by-sa/4.0/','licence URL');
         const rows = main.querySelectorAll('.wiki-secondary');
-        equal(rows.length,layout==='full'?data.rows.length:0,'secondary rows');
+        const history=slug==='archive-day';
+        equal(rows.length,layout==='full' || history?data.rows.length:0,'secondary rows');
         rows.forEach((row,i)=>{
             const a=row.querySelector('a');
-            equal(text(a),data.rows[i].detail,'secondary text');
             equal(a.getAttribute('href'),data.rows[i].url,'secondary URL');
-            if (!row.textContent.includes(data.rows[i].label)) throw Error('Missing secondary label');
+            const lg=!!document.querySelector('.screen--lg');
+            const portrait=!!document.querySelector('.screen--portrait');
+            const visible=layout==='full' || (history && lg && (layout!=='quadrant' || portrait));
+            equal(row.getClientRects().length>0,visible,'secondary visibility');
+            if (visible) {
+                const expected=data.rows[i];
+                const original=field(row);
+                if (!original.includes(expected.detail) || !row.textContent.includes(expected.label)) throw Error('Incomplete secondary row');
+            }
         });
     } else if (slug==='frizz-watch' && ['half_vertical','quadrant'].includes(layout)) {
         const blocks = [...main.querySelectorAll('.frizz-block')];

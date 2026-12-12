@@ -45,6 +45,15 @@ async function nativeCases(slug, dir, engine, fixture, execute, input, normal, o
   if (slug==='born-on-this-day') {
     for (const hour of ['00','16']) await add('lead at '+hour,{at:fixture.date.slice(0,11)+hour+':00:00Z'});
   }
+  // Synthetic boundary-length copy exercises the reviewer's largest permitted lead.
+  if (slug==='todays-observances' || slug==='born-on-this-day') {
+    const birthday=slug==='born-on-this-day';
+    const value=birthday?'Alexandra Elizabeth Margaret Caroline Fitzgerald':'Day of the Workers of the Agricultural and Processing Industry';
+    const caption=birthday?'She wrote about the lives of working families and collected their letters and photographs for a new archive that later opened to the public.':'The observance honours people who work in farming and food processing. Families and colleagues gather for local celebrations after the harvest season has ended.';
+    assert.equal(value.length,birthday?48:62);
+    assert.equal(caption.length,birthday?140:160);
+    cases.push({name:'long title and opening',data:{...normal,value,caption}});
+  }
   if (slug==='weather-verdict') {
     for (const focus of ['laundry','layers','jog']) await add(focus,{settings:{focus}});
   }
