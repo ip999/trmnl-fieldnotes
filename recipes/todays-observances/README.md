@@ -6,7 +6,7 @@ See which festivals, anniversaries and feast days fall on today’s date. Each c
 
 ## Install
 
-Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/todays-observances.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
+Import [the ZIP](../../dist/todays-observances.zip?raw=true) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
 Runs immediately with the built-in settings.
 

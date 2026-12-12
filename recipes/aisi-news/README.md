@@ -6,7 +6,7 @@ Read the UK AI Security Institute’s latest research title and a short passage 
 
 ## Install
 
-Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/aisi-news.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
+Import [the ZIP](../../dist/aisi-news.zip?raw=true) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
 Runs immediately with the built-in settings.
 

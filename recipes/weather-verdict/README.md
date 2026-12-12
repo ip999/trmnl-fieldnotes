@@ -6,7 +6,7 @@ Pick the question you ask before you leave home. Will you need an umbrella or an
 
 ## Install
 
-Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/weather-verdict.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
+Import [the ZIP](../../dist/weather-verdict.zip?raw=true) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
 - Location — default `51.5,-0.12`
 - Lead question — default `umbrella`

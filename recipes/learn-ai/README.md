@@ -6,7 +6,7 @@ How can a model be 99% accurate and miss every fault? That’s one of 220 cards 
 
 ## Install
 
-Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/learn-ai.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
+Import [the ZIP](../../dist/learn-ai.zip?raw=true) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
 - Card order — default `shuffle`
 - Skip cards in published order — default `0`

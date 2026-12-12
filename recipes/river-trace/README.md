@@ -6,7 +6,7 @@ Choose a named English river gauge or enter an Environment Agency level measure.
 
 ## Install
 
-Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/river-trace.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
+Import [the ZIP](../../dist/river-trace.zip?raw=true) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
 - Gauge — default `custom`
 - Custom EA level measure ID — default `3400TH-level-stage-i-15_min-mASD`

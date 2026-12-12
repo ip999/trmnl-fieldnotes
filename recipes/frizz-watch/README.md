@@ -6,7 +6,7 @@ Check the dew point before you do your hair. Frizz Watch gives you a low, modera
 
 ## Install
 
-Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/frizz-watch.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
+Import [the ZIP](../../dist/frizz-watch.zip?raw=true) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
 - Location — default `51.5,-0.12`
 - Personal sensitivity — default `standard`

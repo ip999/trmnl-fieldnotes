@@ -6,7 +6,7 @@ Look for a stretch of at least two dark hours in the next 24. Set how much cloud
 
 ## Install
 
-Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/dark-sky-window.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
+Import [the ZIP](../../dist/dark-sky-window.zip?raw=true) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
 - Location — default `51.5,-0.12`
 - Maximum hourly cloud cover (%) — default `35`

@@ -6,7 +6,7 @@ Each day, your TRMNL picks one of 210 facts about science, history and the natur
 
 ## Install
 
-Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/did-you-know.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
+Import [the ZIP](../../dist/did-you-know.zip?raw=true) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
 - Card order — default `shuffle`
 - Skip cards in published order — default `0`

@@ -6,7 +6,7 @@ Learn from 210 sourced daily security facts covering devices, accounts, privacy 
 
 ## Install
 
-Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/learn-cyber.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
+Import [the ZIP](../../dist/learn-cyber.zip?raw=true) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
 - Card order — default `shuffle`
 - Starting offset in published order — default `0`

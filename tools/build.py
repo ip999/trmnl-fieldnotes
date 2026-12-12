@@ -227,7 +227,7 @@ def build():
                 archive.writestr(entry,(out/name).read_text(encoding='utf-8').encode('utf-8'),compress_type=zipfile.ZIP_DEFLATED)
         options = [item for item in config['custom_fields'] if item['field_type'] != 'author_bio']
         settingdoc='\n'.join('- '+f['name']+' — '+('default `'+f['default']+'`' if 'default' in f else ('optional' if f.get('optional') else 'required')) for f in options) or 'Runs immediately with the built-in settings.'
-        (folder/'README.md').write_text(f'# {title}\n\n{blurb}\n\n![Full screen](screen.png)\n\n## Install\n\nImport [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/{slug}.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.\n\n{settingdoc}\n\n## Listing and data\n\nUse the opening paragraph as the listing description. Refresh every {interval} minutes. Source and attribution: [{credit}]({url}). The recipe runs inside TRMNL Serverless. Time labels use the device owner’s IANA time zone when supplied, otherwise UTC. Source-specific time scales are labelled on screen.\n')
+        (folder/'README.md').write_text(f'# {title}\n\n{blurb}\n\n![Full screen](screen.png)\n\n## Install\n\nImport [the ZIP](../../dist/{slug}.zip?raw=true) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.\n\n{settingdoc}\n\n## Listing and data\n\nUse the opening paragraph as the listing description. Refresh every {interval} minutes. Source and attribution: [{credit}]({url}). The recipe runs inside TRMNL Serverless. Time labels use the device owner’s IANA time zone when supplied, otherwise UTC. Source-specific time scales are labelled on screen.\n')
         if deck.exists():
             with (folder/'README.md').open('a') as doc:
                 card_index(cards,folder/'CARDS.md')
@@ -235,9 +235,6 @@ def build():
         if slug=='nearby-exoplanet-atlas':
             with (folder/'README.md').open('a') as doc:
                 doc.write('\n[Map key, data selection and scientific credits](SOURCES.md)\n')
-        if slug in {'the-space-race','nearby-exoplanet-atlas','asteroid-census','satellites-in-orbit'}:
-            readme = folder/'README.md'
-            readme.write_text(readme.read_text().replace(f'https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/{slug}.zip', f'../../dist/{slug}.zip?raw=true'))
         if slug in {'meteor-shower-watch','the-space-race','satellites-in-orbit'}:
             with (folder/'README.md').open('a') as doc:
                 doc.write((SRC/'features'/f'{slug}.md').read_text())

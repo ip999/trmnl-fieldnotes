@@ -6,7 +6,7 @@ Find a dark hour near the next meteor shower peak, when its radiant is above you
 
 ## Install
 
-Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/meteor-shower-watch.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
+Import [the ZIP](../../dist/meteor-shower-watch.zip?raw=true) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
 - Location — default `51.5,-0.12`
 
