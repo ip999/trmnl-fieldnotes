@@ -54,7 +54,7 @@ async function observe(c) {
   }
   const dayLabel = c.date(best.start) === today ? 'Today' : c.date(best.start);
   const saving = first.mean > 0 ? Math.round(100 * (first.mean - best.mean) / first.mean) : 0;
-  let advice = 'Start a one-hour wash then. The first available hour already has the lowest forecast CO₂ per kWh.';
+  let advice = 'Start a one-hour wash then. Waiting longer won’t lower the forecast CO₂ per kWh.';
   if (saving > 0) {
     advice = 'Start a one-hour wash then for about ' + saving + '% less CO₂ per kWh than starting at ' + startLabel(first) + '.';
   } else if (best !== first) {

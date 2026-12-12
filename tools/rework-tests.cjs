@@ -62,6 +62,16 @@ test('weather focus from TRMNL form selections accepts the displayed case', asyn
   assert.match(result.caption,/15°C.*0.0 mm.*1.0 m\/s/);
 });
 
+test('Cleaner Hour recommends the first complete hour when later starts have higher intensity', async () => {
+  const data = [10, 20, 40, 80].map((forecast, index) => {
+    const from = Date.parse('2026-12-03T09:00Z') + index * 1800000;
+    return {from: new Date(from).toISOString(), to: new Date(from + 1800000).toISOString(), intensity: {forecast}};
+  });
+  const {result} = await run('grid-window', {at:'2026-12-03T08:50Z', respond: () => ({data})});
+  assert.equal(result.value, 'Today at 09:00');
+  assert.equal(result.caption, 'Start a one-hour wash then. Waiting longer won’t lower the forecast CO₂ per kWh.');
+});
+
 test('GB grid forecast labels both dates across midnight and ignores gapped slots', async () => {
   const slots = [
     ['2026-12-03T21:30Z','2026-12-03T22:00Z',100],
@@ -75,7 +85,7 @@ test('GB grid forecast labels both dates across midnight and ignores gapped slot
   assert.deepEqual(Array.from(result.rows), []);
   assert.match(result.caption,/80%/);
   assert.match(result.caption,/CO₂ per kWh/);
-  for(const [later,comparison] of [[100,/already has the lowest/],[99.8,/about the same CO₂ per kWh/]]) {
+  for(const [later,comparison] of [[100,/Waiting longer won’t lower/],[99.8,/about the same CO₂ per kWh/]]) {
     const close=slots.map((slot,i)=>({...slot,intensity:{forecast:i<2?100:later}}));
     const {result: alternative}=await run('grid-window',{at:'2026-12-03T21:12Z',respond:()=>({data:close})});
     assert.match(alternative.caption,comparison);
