@@ -1,28 +1,49 @@
 {% template native_screen %}
-<style>
-  .wiki-clamp { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; max-width: 100%; }
-  .wiki-title { -webkit-line-clamp: 2; }
-  .wiki-caption { -webkit-line-clamp: 4; }
-  .screen--lg .wiki-caption { -webkit-line-clamp: 5; }
-  .wiki-secondary { -webkit-line-clamp: 2; }
-  .wiki-article a { color: inherit; }
-  .wiki-title a { text-decoration: none; }
-</style>
-<div class="layout layout--col layout--left gap--small wiki-article">
-  {% if birth_year %}<span class="label lg:label--large">Born {{ birth_year | escape }}</span>{% endif %}
-  {% if view == 'full' %}
-    {% assign title_size = 'value value--large lg:value--xxlarge lg:portrait:value--xlarge' %}
-    {% assign description_size = 'description description--large lg:description--xlarge lg:portrait:description--large' %}
-  {% else %}
-    {% assign title_size = 'value value--small lg:value--large lg:portrait:value--base' %}
-    {% assign description_size = 'description description--large lg:description--large lg:portrait:description--base' %}
+{% assign recipe = 'archive-day' %}
+{% assign title_lines = 2 %}
+{% assign caption_lines = 5 %}
+{% assign row_size = 'label lg:label--large' %}
+{% assign row_visibility = '' %}
+{% if view == 'full' %}
+  {% assign title_size = 'value value--large lg:value--xxlarge' %}
+  {% assign description_size = 'description description--large lg:description--xxlarge' %}
+  {% if recipe == 'archive-day' %}{% assign row_size = 'label lg:label--xlarge' %}{% endif %}
+{% else %}
+  {% assign title_size = 'value value--small lg:value--large' %}
+  {% assign description_size = 'description description--large lg:description--xlarge' %}
+  {% if recipe == 'archive-day' %}
+    {% assign title_size = 'value value--small lg:value--xlarge' %}
+    {% if view == 'half_vertical' %}{% assign caption_lines = 8 %}{% endif %}
+    {% if view == 'quadrant' %}
+      {% assign row_visibility = 'hidden lg:portrait:block' %}
+    {% else %}
+      {% assign row_visibility = 'hidden lg:block' %}
+    {% endif %}
   {% endif %}
-  <div class="{{ title_size }} wiki-clamp wiki-title" data-clamp="2">{% if article_url %}<a href="{{ article_url | escape }}">{{ value | escape }}</a>{% else %}{{ value | escape }}{% endif %}</div>
-  <div class="{{ description_size }} wiki-clamp wiki-caption" data-clamp="4" data-clamp-lg="5">{{ caption | escape }}</div>
-  {% if view == 'full' %}{% for row in rows limit:2 %}
-    <div class="label lg:label--large wiki-clamp wiki-secondary" data-clamp="2">{{ row.label | escape }} · <a href="{{ row.url | escape }}">{{ row.detail | escape }}</a></div>
+{% endif %}
+{% if recipe == 'archive-day' and article_url == blank %}
+  {% assign title_size = 'title title--small lg:title--large' %}
+{% elsif recipe == 'born-on-this-day' %}
+  {% if value.size > 32 %}
+    {% assign title_size = 'value value--small lg:value--base lg:portrait:value--small' %}
+    {% assign title_lines = 3 %}
+  {% elsif view == 'full' %}
+    {% assign title_size = title_size | append: ' lg:portrait:value--xlarge' %}
+  {% else %}
+    {% assign title_size = title_size | append: ' lg:portrait:value--base' %}
+  {% endif %}
+{% elsif recipe == 'todays-observances' and value.size > 40 %}
+  {% assign title_size = 'value value--xsmall lg:value--base lg:portrait:value--small' %}
+  {% assign title_lines = 3 %}
+{% endif %}
+<div class="layout layout--col layout--left gap--small">
+  {% if birth_year %}<div class="label lg:label--large"><span>Born {{ birth_year | escape }}</span></div>{% endif %}
+  <div class="{{ title_size }} wiki-title">{% if article_url %}<a class="block" data-clamp="{{ title_lines }}" href="{{ article_url | escape }}">{{ value | escape }}</a>{% else %}<span class="block" data-clamp="{{ title_lines }}">{{ value | escape }}</span>{% endif %}</div>
+  <div class="{{ description_size }} wiki-caption" data-clamp="4" data-clamp-lg="{{ caption_lines }}">{{ caption | escape }}</div>
+  {% if view == 'full' or recipe == 'archive-day' %}{% for row in rows limit:2 %}
+    <div class="{{ row_size }} {{ row_visibility }} wiki-secondary"><span><a class="block" data-clamp="2" href="{{ row.url | escape }}">{{ row.label | escape }} · {{ row.detail | escape }}</a></span></div>
   {% endfor %}{% endif %}
-  <div class="label label--small lg:label--base wiki-credit"><a href="{{ calendar_url | default: 'https://en.wikipedia.org/wiki/List_of_days_of_the_year' | escape }}">Wikipedia contributors</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></div>
+  <div class="label label--small lg:label--base wiki-credit"><span><a href="{{ calendar_url | default: 'https://en.wikipedia.org/wiki/List_of_days_of_the_year' | escape }}">Wikipedia contributors</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span></div>
 </div>
-<div class="title_bar"><span class="title">{% if 'archive-day' == 'todays-observances' and view != 'full' %}Observances{% else %}Three Eras Today{% endif %}</span><span class="instance">{{ stamp | escape }}</span></div>
+<div class="title_bar"><span class="title">{% if recipe == 'todays-observances' and view != 'full' %}Observances{% else %}Three Eras Today{% endif %}</span><span class="instance">{{ stamp | escape }}</span></div>
 {% endtemplate %}
