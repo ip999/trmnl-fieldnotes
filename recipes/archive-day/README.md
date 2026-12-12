@@ -1,12 +1,12 @@
 # Three Eras Today
 
-Read what happened on this date across three eras, with a linked Wikipedia reference for each event. The feature rotates every eight UTC hours among the earliest, middle and latest selected anniversaries. Smaller slots prioritise the featured event.
+What happened on this date centuries apart? Three Eras Today picks up to three events from English Wikipedia’s selected anniversaries. A different event takes the lead as the day goes on. Open the web preview for links to the articles.
 
 ![Full screen](screen.png)
 
 ## Install
 
-Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/archive-day.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
+Import [the ZIP](../../dist/archive-day.zip?raw=true) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
 Runs immediately with the built-in settings.
 

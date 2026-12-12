@@ -1,0 +1,27 @@
+name: Asteroid Census
+strategy: static
+static_data: '{}'
+refresh_interval: 1440
+no_screen_padding: 'no'
+dark_mode: 'no'
+custom_fields:
+- keyname: author_bio
+  name: About this recipe
+  field_type: author_bio
+  description: 'How many near-Earth asteroids have astronomers found? Follow the cumulative
+    count since 2000 or zoom in on the last ten years. A second line picks out those
+    estimated to be at least about 140 metres across. The figures come from NASA’s
+    Center for Near Earth Object Studies. Source: NASA/JPL CNEOS.'
+  learn_more_url: https://cneos.jpl.nasa.gov/stats/totals.html
+  github_url: https://github.com/ip999/trmnl-fieldnotes
+  category: nature,education
+- keyname: history
+  name: Chart history
+  field_type: select
+  default: '2000'
+  options:
+  - Since 2000: '2000'
+  - Last ten years: decade
+description: How many asteroids have we found?
+serverless_language: node
+framework_version: 3.4.7

@@ -6,7 +6,7 @@ See which available pollutant scores highest on the European AQI alongside grass
 
 ## Install
 
-Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/air-and-pollen.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
+Import [the ZIP](../../dist/air-and-pollen.zip?raw=true) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
 - Latitude — default `51.5`
 - Longitude — default `-0.12`

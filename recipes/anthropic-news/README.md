@@ -6,7 +6,7 @@ Filter Anthropic’s newsroom by category and see the latest distinct headlines 
 
 ## Install
 
-Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/anthropic-news.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
+Import [the ZIP](../../dist/anthropic-news.zip?raw=true) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
 - Newsroom category — default `all`
 

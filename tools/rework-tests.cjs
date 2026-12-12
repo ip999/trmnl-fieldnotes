@@ -8,7 +8,7 @@ function fixture(slug) {
   return JSON.parse(fs.readFileSync('fixtures/' + slug + '.json'));
 }
 
-async function run(slug, {settings = {}, respond, at, state} = {}) {
+async function run(slug, {settings = {}, respond, at, state, zone = 'UTC'} = {}) {
   const recorded = fixture(slug);
   const now = at || recorded.date;
   class Clock extends Date {
@@ -22,7 +22,7 @@ async function run(slug, {settings = {}, respond, at, state} = {}) {
     if (payload == null) throw Error('No matching response');
     return {ok: true, json: async () => structuredClone(payload), text: async () => payload};
   }
-  const input = {trmnl: {state, user: {time_zone_iana: 'UTC'}, plugin_settings: {custom_fields_values: settings}}};
+  const input = {trmnl: {state, user: {time_zone_iana: zone}, plugin_settings: {custom_fields_values: settings}}};
   const code = fs.readFileSync('recipes/' + slug + '/src/transform.js', 'utf8');
   const result = await vm.runInNewContext(code + '\nrun(input)', {input, fetch, Date: Clock, Intl, AbortSignal, URL});
   return {result, requests};
@@ -41,8 +41,8 @@ test('personal sensitivity changes the frizz estimate for the same dew point', a
   const base = {at: midnight, state: forecast(() => 0)};
   const sensitive = await run('frizz-watch', {...base, settings: {sensitivity: 'Sensitive'}});
   const tolerant = await run('frizz-watch', {...base, settings: {sensitivity: 'tolerant'}});
-  assert.equal(sensitive.result.value, 'High');
-  assert.equal(tolerant.result.value, 'Low');
+  assert.equal(sensitive.result.value, 'High frizz risk');
+  assert.equal(tolerant.result.value, 'Low frizz risk');
   assert.equal(new Set(sensitive.result.rows.map(r => r.label)).size, 3);
 });
 
@@ -50,10 +50,62 @@ test('isolated hours do not qualify for dark sky, the window and Moon share a da
   const no = await run('dark-sky-window', {at: midnight, state: forecast(i => i % 2 ? 100 : 0)});
   assert.equal(no.result.value, 'No 2-hour window');
   const yes = await run('dark-sky-window', {at: midnight, state: forecast(i => i < 3 ? 5 : 100)});
-  assert.equal(yes.result.value, 'Now');
-  assert.match(yes.result.caption, /3h 0m until 03:00/);
+  assert.equal(yes.result.value, 'Window open now');
+  assert.match(yes.result.caption, /00:00–03:00 · 3h 0m/);
   assert.match(yes.result.rows[1].detail, /horizon/);
   assert.match(yes.result.rows[2].detail, /^\d+%$/);
+});
+
+test('weather focus from TRMNL form selections accepts the displayed case', async () => {
+  const {result} = await run('weather-verdict', {at:midnight, state:forecast(()=>0), settings:{focus:'Jog'}});
+  assert.equal(result.value,'Jog this hour');
+  assert.match(result.caption,/15°C.*0.0 mm.*1.0 m\/s/);
+});
+
+test('Cleaner Hour recommends the first complete hour when later starts have higher intensity', async () => {
+  const data = [10, 20, 40, 80].map((forecast, index) => {
+    const from = Date.parse('2026-12-03T09:00Z') + index * 1800000;
+    return {from: new Date(from).toISOString(), to: new Date(from + 1800000).toISOString(), intensity: {forecast}};
+  });
+  const {result} = await run('grid-window', {at:'2026-12-03T08:50Z', respond: () => ({data})});
+  assert.equal(result.value, 'Today at 09:00');
+  assert.equal(result.caption, 'Start a one-hour wash then. Waiting longer won’t lower the forecast CO₂ per kWh.');
+});
+
+test('GB grid forecast labels both dates across midnight and ignores gapped slots', async () => {
+  const slots = [
+    ['2026-12-03T21:30Z','2026-12-03T22:00Z',100],
+    ['2026-12-03T22:00Z','2026-12-03T22:30Z',100],
+    ['2026-12-03T23:30Z','2026-12-04T00:00Z',20],
+    ['2026-12-04T00:00Z','2026-12-04T00:30Z',20]
+  ].map(([from,to,forecast])=>({from,to,intensity:{forecast}}));
+  const {result} = await run('grid-window',{at:'2026-12-03T21:12Z',respond:()=>({data:slots})});
+  assert.equal(result.value,'Today at 23:30');
+  assert.match(result.caption,/starting at 21:30 on 3 Dec/);
+  assert.deepEqual(Array.from(result.rows), []);
+  assert.match(result.caption,/80%/);
+  assert.match(result.caption,/CO₂ per kWh/);
+  for(const [later,comparison] of [[100,/Waiting longer won’t lower/],[99.8,/about the same CO₂ per kWh/]]) {
+    const close=slots.map((slot,i)=>({...slot,intensity:{forecast:i<2?100:later}}));
+    const {result: alternative}=await run('grid-window',{at:'2026-12-03T21:12Z',respond:()=>({data:close})});
+    assert.match(alternative.caption,comparison);
+  }
+});
+
+test('anniversary query uses the local month and day; caption strips photograph notes', async () => {
+  const payload={selected:[{year:1900,text:'The author (pictured in 1890) visited Paris.',pages:[{titles:{normalized:'Paris'}}]}]};
+  const {result,requests}=await run('archive-day',{at:'2026-12-04T02:00Z',zone:'America/New_York',respond:()=>payload});
+  assert.match(requests[0],/\/12\/03$/);
+  assert.equal(result.caption,'The author visited Paris.');
+});
+
+test('an empty anniversary list is distinguishable from an unreachable or malformed one', async () => {
+  for (const payload of [null, {}, {selected:[{year:1900}]}]) {
+    const {result} = await run('archive-day', {respond:()=>payload});
+    assert.equal(result.value, 'Anniversaries unavailable');
+  }
+  const {result} = await run('archive-day', {respond:()=>({selected:[]})});
+  assert.equal(result.value, 'No events listed');
 });
 
 test('asteroid comparison uses kilometres and mean lunar distances', async () => {
@@ -130,6 +182,15 @@ test('each anniversary rotates into the lead with its reference', async () => {
   assert.equal(seen.size,3);
 });
 
+test('anniversaries pick their eight-hour slot in the device time zone', async () => {
+  const selected=[1900,1950,2000].map(year=>({year,text:'Event in '+year,pages:[{titles:{normalized:'Event '+year}}]}));
+  const runInZone = zone => run('archive-day',{at:'2026-12-03T07:00:00Z',zone,respond:()=>({selected})});
+  const [london,tokyo] = await Promise.all([runInZone('Europe/London'),runInZone('Asia/Tokyo')]);
+  assert.equal(london.result.value,'1900');
+  assert.equal(tokyo.result.value,'2000');
+  assert.equal(tokyo.result.calendar_url,'https://en.wikipedia.org/wiki/Wikipedia:Selected_anniversaries/December_3');
+});
+
 test('Anthropic respects category, publication order and repetitive IPO notices', async () => {
   const security = await run('anthropic-news',{settings:{news_category:'Security'}});
   assert.match(security.result.caption,/Security/);
@@ -154,4 +215,48 @@ test('METR gives priority to the publisher description and tolerates missing sum
   const {result} = await run('metr-news',{respond:()=>feed('<description>A measured result.</description><content:encoded>Other text.</content:encoded>')});
   assert.equal(result.caption,'A measured result.');
   assert.match((await run('metr-news',{respond:()=>feed('')})).result.caption,/Published 2026-12-02/);
+});
+
+test('observances use the local date and avoid unrelated geography links', async () => {
+  const slug = 'todays-observances';
+  const {result, requests} = await run(slug, {
+    at: '2026-01-01T01:00:00Z', zone: 'America/New_York',
+    respond: () => ({holidays: [
+      {text:'Lantern Festival (Example City)', pages:[{titles:{normalized:'Example City'}, description:'A city'}]},
+      {text:'December 31 (Eastern Orthodox liturgics)', pages:[]}
+    ]})
+  });
+  assert.match(requests[0], /holidays\/12\/31$/);
+  assert.equal(result.value, 'Lantern Festival');
+  assert.equal(result.caption, 'Example City');
+  assert.match(result.article_url, /December_31#Holidays_and_observances$/);
+  assert.equal(result.rows.length, 0);
+});
+
+test('observances retain faith and location context and distinguish empty and unavailable lists', async () => {
+  const slug = 'todays-observances';
+  const {result} = await run(slug, {respond: () => ({holidays:[{text:'Christian feast day:\nSt Example (Example Town)', pages:[]}]})});
+  assert.equal(result.value, 'St Example');
+  assert.equal(result.caption, 'Christian feast day · Example Town');
+  assert.equal((await run(slug, {respond: () => ({holidays:[]})})).result.value, 'No observances listed');
+  assert.equal((await run(slug, {respond: () => ({error:'busy'})})).result.value, 'Calendar unavailable');
+});
+
+test('location picker takes precedence, accepts zero, and preserves legacy coordinates', async () => {
+  for (const slug of ['weather-verdict', 'frizz-watch', 'dark-sky-window']) {
+    const collected = async settings => (await run(slug, {settings, respond: () => null})).requests[0];
+    assert.equal(await collected({location:'0, 0', latitude:20, longitude:30}), await collected({latitude:0, longitude:0}));
+    assert.notEqual(await collected({location:'0, 0'}), await collected({}));
+    assert.equal(await collected({location:'', latitude:40, longitude:-70}), await collected({latitude:40, longitude:-70}));
+    assert.equal(await collected({location:'51.5,-0.12'}), await collected({}));
+  }
+  const args = {at:'2026-12-11T00:00:00Z'};
+  const old = await run('meteor-shower-watch',{...args,settings:{latitude:-33,longitude:151}});
+  const picked = await run('meteor-shower-watch',{...args,settings:{location:'-33,151'}});
+  assert.deepEqual(JSON.parse(JSON.stringify(picked.result)),JSON.parse(JSON.stringify(old.result)));
+  for (const location of ['1,2,3','0,','100,0','0,-200','bad,1',{}]) {
+    const {result, requests} = await run('weather-verdict',{settings:{location}});
+    assert.equal(result.value,'Choose a location');
+    assert.equal(requests.length,0);
+  }
 });

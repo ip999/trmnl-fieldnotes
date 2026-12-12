@@ -1,0 +1,39 @@
+{
+  "source": "https://en.wikipedia.org/api/rest_v1/feed/onthisday/selected/04/05",
+  "at": "2026-04-05T18:00:00Z",
+  "selected": [
+    {
+      "year": 2009,
+      "text": "The North Korean satellite Kwangmyŏngsŏng-2 was launched from the Tonghae Satellite Launching Ground and passed over Japan, sparking concerns it may have been a trial run of technology that could be used to launch intercontinental ballistic missiles.",
+      "pages": [
+        {
+          "titles": {
+            "normalized": "Kwangmyŏngsŏng-2"
+          }
+        }
+      ]
+    },
+    {
+      "year": 2000,
+      "text": "Fan violence broke out before a UEFA Cup semifinal in Istanbul, Turkey, resulting in two Leeds United supporters being stabbed to death and Galatasaray supporters being banned from attending the second leg in England.",
+      "pages": [
+        {
+          "titles": {
+            "normalized": "2000 UEFA Cup semi-final violence"
+          }
+        }
+      ]
+    },
+    {
+      "year": 1242,
+      "text": "Northern Crusades: In the Battle on the Ice, Novgorod forces led by Alexander Nevsky rebuffed an invasion attempt by the Teutonic Knights at Lake Peipus on the present-day border of Estonia and Russia.",
+      "pages": [
+        {
+          "titles": {
+            "normalized": "Northern Crusades"
+          }
+        }
+      ]
+    }
+  ]
+}

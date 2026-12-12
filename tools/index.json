@@ -143,5 +143,40 @@
     "slug": "safer-setting",
     "title": "One Safer Setting",
     "query": "security tips"
+  },
+  {
+    "slug": "todays-observances",
+    "title": "Today\u2019s Observances",
+    "query": "holidays and observances"
+  },
+  {
+    "slug": "born-on-this-day",
+    "title": "Born on This Day",
+    "query": "born on this day"
+  },
+  {
+    "slug": "meteor-shower-watch",
+    "title": "Meteor Shower Watch",
+    "query": "meteor showers"
+  },
+  {
+    "slug": "asteroid-census",
+    "title": "Asteroid Census",
+    "query": "asteroid census"
+  },
+  {
+    "slug": "nearby-exoplanet-atlas",
+    "title": "Nearby Exoplanet Atlas",
+    "query": "exoplanet"
+  },
+  {
+    "slug": "the-space-race",
+    "title": "The Space Race",
+    "query": "orbital launches"
+  },
+  {
+    "slug": "satellites-in-orbit",
+    "title": "Satellites in Orbit",
+    "query": "satellites in orbit"
   }
 ]

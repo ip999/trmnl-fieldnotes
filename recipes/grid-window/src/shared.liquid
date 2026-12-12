@@ -1,0 +1,36 @@
+{% template native_screen %}
+{% case view %}
+{% when 'full' %}
+  {% assign headline = "value value--large lg:value--xlarge lg:portrait:value--large" %}
+  {% assign body = "description description--large lg:description--xlarge lg:portrait:description--large" %}
+  {% assign table = "table lg:table--large lg:portrait:table--large" %}
+  {% assign spacing = "gap--medium lg:gap--large" %}
+{% when 'half_horizontal' %}
+  {% assign headline = "title title--large lg:title--xlarge lg:portrait:title--large" %}
+  {% assign body = "description lg:description--large lg:portrait:description--large" %}
+  {% assign table = "table table--small lg:table--base lg:portrait:table--base" %}
+  {% assign spacing = "gap--xsmall lg:gap--small" %}
+{% when 'half_vertical' %}
+  {% assign headline = "value value--small lg:value--base lg:portrait:value--small" %}
+  {% assign body = "description lg:description--large lg:portrait:description--base" %}
+  {% assign table = "table table--small lg:table--base lg:portrait:table--small" %}
+  {% assign spacing = "gap--small lg:gap--medium" %}
+{% else %}
+  {% assign headline = "title lg:title--large lg:portrait:title--base" %}
+  {% assign body = "description lg:description--large lg:portrait:description--base" %}
+  {% assign table = "table table--xsmall lg:table--small lg:portrait:table--small" %}
+  {% assign spacing = "gap--xsmall" %}
+{% endcase %}
+<div class="layout layout--col layout--left {{ spacing }}">
+  <span class="{{ headline }}">{{ value | default: 'Awaiting data' | escape }}</span>
+  {% if caption != blank %}<span class="{{ body }}">{{ caption | escape }}</span>{% endif %}
+  {% if rows.size > 0 %}
+    {% if view == 'full' %}{% assign row_size = 'description description--large lg:description--xlarge lg:portrait:description--large' %}{% else %}{% assign row_size = 'description lg:description--large lg:portrait:description--base' %}{% endif %}
+    <table class="{{ table }}">
+      <tbody>{% for row in rows %}<tr><td><span class="{{ row_size }}">{{ row.label | escape }}</span></td><td class="text--right"><span class="{{ row_size }} text--bold">{{ row.detail | escape }}</span></td></tr>{% endfor %}</tbody>
+    </table>
+  {% endif %}
+  <span class="description lg:description--large lg:portrait:description--base">NESO{% if stamp != blank %} · {{ stamp | escape }}{% endif %}</span>
+</div>
+<div class="title_bar"><span class="title">The Cleaner Hour</span></div>
+{% endtemplate %}

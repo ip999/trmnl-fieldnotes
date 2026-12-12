@@ -1,0 +1,47 @@
+{% template native_screen %}
+{% assign large = rows[0] %}
+{% assign giant = rows[1] %}
+{% if view == 'full' %}
+  {% assign number_size = 'value value--large lg:value--xlarge' %}
+  {% assign body_size = 'description description--large lg:description--xlarge' %}
+{% else %}
+  {% assign number_size = 'value value--small lg:value--large lg:portrait:value--base' %}
+  {% assign body_size = 'description lg:description--large' %}
+{% endif %}
+<div class="layout layout--col layout--left gap--xsmall lg:gap--small lg:pt--3">
+  <div class="{{ number_size }}">{{ value | escape }}</div>
+  <div class="{{ body_size }}">{{ caption | escape }}</div>
+  {% if chart %}
+    {% if view == 'full' or view == 'half_vertical' %}
+      <div class="description lg:description--large">{{ chart.growth }}</div>
+      <div class="label lg:label--large">{{ large.detail }} are ~140 m or larger · {{ giant.detail }} are ~1 km or larger</div>
+    {% endif %}
+    <div class="flex flex--row flex--between w--full">
+      <span class="label label--small lg:label--base">{{ chart.max }}</span>
+      <span class="label label--small lg:label--base">All ━ &nbsp; ~140 m+ ┄</span>
+    </div>
+    <svg class="stretch w--full h--min-4" viewBox="0 0 1000 1000" preserveAspectRatio="none" role="img" aria-label="Cumulative known near-Earth asteroids, all sizes and about 140 metres or larger">
+      <path d="M0 1H1000 M0 500H1000" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="1 5" vector-effect="non-scaling-stroke"/>
+      <path d="M0 999H1000" fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke"/>
+      <polyline points="{{ chart.all }}" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+      <polyline points="{{ chart.large }}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/>
+      {% if view == 'full' %}{% for tick in chart.ticks %}<line x1="{{ tick.percent }}%" x2="{{ tick.percent }}%" y1="970" y2="1000" stroke="currentColor" vector-effect="non-scaling-stroke"/>{% endfor %}{% endif %}
+    </svg>
+    {% if view == 'full' %}
+    <svg class="w--full h--5" role="img" aria-label="Chart years">
+      <text x="0" y="70%" fill="currentColor" class="label">0 · {{ chart.start }}</text>
+      {% for tick in chart.ticks %}<text x="{{ tick.percent }}%" y="70%" text-anchor="middle" fill="currentColor" class="label">{{ tick.year }}</text>{% endfor %}
+      <text x="100%" y="70%" text-anchor="end" fill="currentColor" class="label">{{ stamp | escape }}</text>
+    </svg>
+    {% else %}
+    <div class="flex flex--row flex--between w--full">
+      <span class="label label--small lg:label--base">0 · {{ chart.start }}</span>
+      <span class="label label--small lg:label--base">{{ stamp | escape }}</span>
+    </div>
+    {% endif %}
+  {% else %}
+    <span class="label">{{ stamp | escape }}</span>
+  {% endif %}
+</div>
+<div class="title_bar"><span class="title">Asteroid Census</span><span class="instance">{% if view == 'full' %}NASA/JPL CNEOS{% else %}JPL{% endif %}</span></div>
+{% endtemplate %}

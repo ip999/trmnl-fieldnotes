@@ -12,7 +12,7 @@ async function test(slug,payload,settings={},now='2026-12-03T12:00:00Z',zone='UT
   assert.equal((await test('seismic-day',{features:[],metadata:{generated:Date.now()}})).value,'Quiet day');
   assert.equal((await test('travel-wallet',{rates:{USD:2,EUR:1.5,CHF:1}}, {budget:40,currency:'gbp'})).value.replace(/\s/g,' '),'EUR 60.00');
   assert.equal((await test('holiday-bridge',{'scotland':{events:[{title:'Holiday',date:'2026-12-03'}]}},{region:'scotland'})).value,'Today');
-  assert.equal((await test('grid-window',{data:[{from:'2026-12-03T13:00Z',to:'2026-12-03T13:30Z',intensity:{forecast:20}},{from:'2026-12-03T14:00Z',to:'2026-12-03T14:30Z',intensity:{forecast:10}}]})).value,'No reading');
+  assert.equal((await test('grid-window',{data:[{from:'2026-12-03T13:00Z',to:'2026-12-03T13:30Z',intensity:{forecast:20}},{from:'2026-12-03T14:00Z',to:'2026-12-03T14:30Z',intensity:{forecast:10}}]})).value,'Forecast unavailable');
   assert.equal((await test('river-trace',{items:[{dateTime:'2026-12-03T08:00Z',value:0}]})).value,'0.00 mASD');
   assert.equal((await test('bird-notebook',[],{api_key:'fixture-only',region:'GB'})).value,'No reports');
   assert.equal((await test('lunar-light',{}, {},'2000-01-06T18:14:00Z')).value,'0%');
@@ -28,6 +28,6 @@ async function test(slug,payload,settings={},now='2026-12-03T12:00:00Z',zone='UT
   assert.equal((await test('garden-chill',short)).value,'No reading');
   assert.equal((await test('reading-room',{items:[{articles:[{article:'Special:Search',views:100},{article:'Star_Trek:_Voyager',views:90}]}]})).value,'Star Trek: Voyager');
   const wrongDuration={data:[{from:'2026-12-03T13:00Z',to:'2026-12-03T13:15Z',intensity:{forecast:3}},{from:'2026-12-03T13:15Z',to:'2026-12-03T13:30Z',intensity:{forecast:4}}]};
-  assert.equal((await test('grid-window',wrongDuration)).value,'No reading');
+  assert.equal((await test('grid-window',wrongDuration)).value,'Forecast unavailable');
   console.log('Edge cases passed.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

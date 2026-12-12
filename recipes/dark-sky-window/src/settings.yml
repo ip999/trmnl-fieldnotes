@@ -2,35 +2,30 @@ name: Dark Sky Window
 strategy: static
 static_data: '{}'
 refresh_interval: 60
-no_screen_padding: 'yes'
+no_screen_padding: 'no'
 dark_mode: 'no'
 custom_fields:
 - keyname: author_bio
   name: About this recipe
   field_type: author_bio
-  description: 'Find the longest stretch of at least two hours below your cloud limit
-    while the Sun stays at least 12° below the horizon at each hourly boundary. The
-    Moon’s estimated altitude and illumination at the midpoint help you judge the
-    viewing conditions. Source: MET Norway.'
+  description: 'Look for a stretch of at least two dark hours in the next 24. Set
+    how much cloud you’ll tolerate. If the MET Norway forecast has a window, the screen
+    shows the longest one, along with the Moon’s height and how much of its face is
+    lit. Source: MET Norway.'
   learn_more_url: https://api.met.no/weatherapi/locationforecast/2.0/documentation
   github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/dark-sky-window
-- keyname: latitude
-  name: Latitude
-  field_type: number
-  default: '51.5'
-  min: -90
-  max: 90
-  step: 0.001
-- keyname: longitude
-  name: Longitude
-  field_type: number
-  default: '-0.12'
-  min: -180
-  max: 180
-  step: 0.001
+  category: nature,environment
+- keyname: location
+  name: Location
+  field_type: lat_lon
+  default: 51.5,-0.12
+  description: Choose a place on the map. The example is central London.
 - keyname: cloud_limit
   name: Maximum hourly cloud cover (%)
   field_type: number
   default: '35'
   min: 0
   max: 100
+description: When to go stargazing
+serverless_language: node
+framework_version: 3.4.7

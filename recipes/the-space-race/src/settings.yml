@@ -1,0 +1,20 @@
+name: The Space Race
+strategy: static
+static_data: '{}'
+refresh_interval: 1440
+no_screen_padding: 'no'
+dark_mode: 'no'
+custom_fields:
+- keyname: author_bio
+  name: About this recipe
+  field_type: author_bio
+  description: 'Is the world launching more rockets than it did last year? Follow
+    orbital launch attempts from January to the latest complete day in the catalogue.
+    The two lines compare the same stretch of each year. Source: J. McDowell · GCAT
+    · CC BY 4.0.'
+  learn_more_url: https://planet4589.org/space/gcat/
+  github_url: https://github.com/ip999/trmnl-fieldnotes
+  category: education,discovery
+description: Orbital launches, year on year
+serverless_language: node
+framework_version: 3.4.7

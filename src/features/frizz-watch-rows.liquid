@@ -1,0 +1,12 @@
+    {% if view == 'half_vertical' or view == 'quadrant' %}
+      <div class="flex flex--col gap--small">
+        {% for row in rows %}
+          <div class="frizz-block {% if view == 'quadrant' and forloop.index > 1 %}hidden lg:flex{% else %}flex{% endif %} flex--col flex--left">
+            <span class="{{ row_size }}">{{ row.label | escape }}</span>
+            <span class="{{ row_size }} text--bold">{{ row.detail | escape }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+__WIDE_ROWS__
+    {% endif %}

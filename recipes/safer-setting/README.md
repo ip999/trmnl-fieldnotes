@@ -6,7 +6,7 @@ Try one of 208 sourced digital safety actions each day. Each card gives a concre
 
 ## Install
 
-Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/safer-setting.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
+Import [the ZIP](../../dist/safer-setting.zip?raw=true) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
 - Card order — default `shuffle`
 - Starting offset in published order — default `0`

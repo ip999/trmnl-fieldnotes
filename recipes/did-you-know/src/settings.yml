@@ -2,17 +2,18 @@ name: Did You Know?
 strategy: static
 static_data: '{}'
 refresh_interval: 360
-no_screen_padding: 'yes'
+no_screen_padding: 'no'
 dark_mode: 'no'
 custom_fields:
 - keyname: author_bio
   name: About this recipe
   field_type: author_bio
-  description: 'Discover 210 sourced curiosities from across science and the natural
-    world. Each daily card pairs a fact with the explanation behind it. Source: Fieldnotes
-    · sources per card.'
-  learn_more_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/did-you-know
+  description: Each day, your TRMNL picks one of 210 facts about science, history
+    and the natural world. Every card has a short explanation and a source. Shuffle
+    the deck or read it in order.
+  learn_more_url: https://github.com/ip999/trmnl-fieldnotes/blob/main/recipes/did-you-know/CARDS.md
   github_url: https://github.com/ip999/trmnl-fieldnotes/tree/main/recipes/did-you-know
+  category: education,nature
 - keyname: order
   name: Card order
   field_type: select
@@ -21,8 +22,13 @@ custom_fields:
   - Shuffled: shuffle
   - Published order: published
 - keyname: offset
-  name: Starting offset in published order
+  name: Skip cards in published order
   field_type: number
   default: '0'
   min: 0
   max: 209
+  help_text: Leave at 0 to start with card 1. Set to 9 to start with card 10. Shuffled
+    decks ignore this setting.
+description: One good fact a day
+serverless_language: node
+framework_version: 3.4.7

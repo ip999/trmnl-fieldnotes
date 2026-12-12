@@ -6,7 +6,7 @@ See your trip budget in the destination currency and check what one, ten or fift
 
 ## Install
 
-Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/travel-wallet.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
+Import [the ZIP](../../dist/travel-wallet.zip?raw=true) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
 - Destination currency — optional
 - Home currency — default `gbp`

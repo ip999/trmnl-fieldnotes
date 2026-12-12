@@ -1,4 +1,5 @@
 {
+  "asteroid-census": "orbit",
   "weather-verdict": "umbrella",
   "frizz-watch": "wind",
   "dark-sky-window": "telescope",
@@ -7,6 +8,8 @@
   "lunar-light": "moon",
   "daylight-ledger": "sunrise",
   "close-approaches": "orbit",
+  "nearby-exoplanet-atlas": "orbit",
+  "satellites-in-orbit": "orbit",
   "grid-window": "washing-machine",
   "grid-mix": "zap",
   "river-trace": "waves",
@@ -17,6 +20,9 @@
   "air-and-pollen": "flower-2",
   "tide-turn": "waves",
   "archive-day": "history",
+  "born-on-this-day": "calendar-days",
+  "meteor-shower-watch": "sparkles",
+  "todays-observances": "calendar-days",
   "rain-ledger": "cloud-rain",
   "bird-notebook": "bird",
   "solar-flux": "sun",
@@ -27,5 +33,6 @@
   "anthropic-news": "newspaper",
   "aisi-news": "library",
   "metr-news": "newspaper",
-  "safer-setting": "shield-check"
+  "safer-setting": "shield-check",
+  "the-space-race": "orbit"
 }

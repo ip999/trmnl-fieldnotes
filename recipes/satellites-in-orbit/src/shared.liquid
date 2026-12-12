@@ -1,0 +1,22 @@
+{% template native_screen %}
+<div class="layout layout--col layout--left {% if view == 'full' %}gap--medium{% else %}gap--xsmall{% endif %}">
+  {% if view == 'full' and rows.size > 0 %}
+    <span class="value value--xxlarge lg:value--xxxlarge">{{ value | escape }}</span>
+  {% else %}
+    <span class="value value--small lg:value--large lg:portrait:value--base">{{ value | escape }}</span>
+  {% endif %}
+  <span class="description description--large lg:description--xlarge">{{ caption | escape }}</span>
+  {% if rows.size > 0 %}
+    <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="{% if view == 'full' %}32{% else %}12{% endif %}" viewBox="0 0 100 10" preserveAspectRatio="none" role="img" aria-label="Share of catalogue by active satellites, other payloads and debris">
+      <defs><pattern id="satcat-hatch" width="1.4" height="4" patternUnits="userSpaceOnUse"><rect width="1.4" height="4" fill="white"/><path d="M0 4L1.4 0" fill="none" stroke="black" stroke-width=".4"/></pattern></defs>
+      {% for row in rows %}<rect x="{{ row.start }}" y=".5" width="{{ row.width }}" height="9" fill="{% case forloop.index %}{% when 1 %}black{% when 2 %}url(#satcat-hatch){% else %}white{% endcase %}" stroke="black" vector-effect="non-scaling-stroke"/>{% endfor %}
+    </svg>
+    {% if view == 'full' %}{% assign legend_type = 'description description--large lg:description--xlarge' %}{% else %}{% assign legend_type = 'description lg:description--large' %}{% endif %}
+    <table class="table {% if view == 'full' %}lg:table--large{% elsif view == 'quadrant' %}table--xsmall lg:table--small{% else %}table--small lg:table--base{% endif %}"><tbody>{% for row in rows %}
+      <tr><td><svg width="11" height="11" viewBox="0 0 10 10" aria-hidden="true"><rect x=".5" y=".5" width="9" height="9" fill="{% if forloop.first %}black{% else %}white{% endif %}" stroke="black"/>{% if forloop.index == 2 %}<path d="M1 7L7 1M3 9L9 3" stroke="black"/>{% endif %}</svg> <span class="{{ legend_type }}">{{ row.label | escape }}</span></td><td class="text--right"><span class="{{ legend_type }}">{{ row.detail | escape }}</span></td></tr>
+    {% endfor %}</tbody></table>
+  {% endif %}
+  <span class="label label--small lg:label--base"><span><a style="color:inherit" href="https://celestrak.org/satcat/boxscore.php">CelesTrak SATCAT</a> · {{ stamp | escape }}</span></span>
+</div>
+<div class="title_bar"><span class="title">Satellites in Orbit</span></div>
+{% endtemplate %}

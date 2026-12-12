@@ -1,15 +1,15 @@
 # Learn AI
 
-Explore AI through 220 sourced daily facts and worked examples. Each card explains one idea in a single glance.
+How can a model be 99% accurate and miss every fault? That’s one of 220 cards in Learn AI. Each day brings a short explanation and a source. Shuffle the deck or start at card one and work through it in order.
 
 ![Full screen](screen.png)
 
 ## Install
 
-Import [the ZIP](https://raw.githubusercontent.com/ip999/trmnl-fieldnotes/main/dist/learn-ai.zip) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
+Import [the ZIP](../../dist/learn-ai.zip?raw=true) into a private plugin. See the [publishing guide](../../PUBLISHING.md) for review and sync.
 
 - Card order — default `shuffle`
-- Starting offset in published order — default `0`
+- Skip cards in published order — default `0`
 
 ## Listing and data
 
